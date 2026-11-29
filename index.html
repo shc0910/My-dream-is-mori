@@ -980,7 +980,7 @@ function signResolve(g,ok){const p=g.pendSign&&g.pendSign[0];if(!p)return;const 
   if(ok){const w=c.sq.find(x=>x.id===g.sgSel);if(!w)return;const i=c.sq.indexOf(w);c.sq.splice(i,1);if(g.tk)delete g.tk[w.n];c.sq.push(p);recalc(g);setPred(g);
     g.out+=`<br><b>영입</b> ${p.n} (${PN[p.pos]}, OVR ${p.ovr}) · <b>방출</b> ${w.n} (${PN[w.pos]}, OVR ${w.ovr})`}
   else g.out+=`<br><b>영입 취소</b> — ${p.n} (${PN[p.pos]}, OVR ${p.ovr})는 합류하지 않았다.`;
-  if(ok){const pp=p;setTimeout(()=>snsPop(snsSign(g,pp),`${pp.n} 합류 소식에 팬들은…`),300)}
+  if(ok&&(p.mir||p.star)){const pp=p;setTimeout(()=>snsPop(snsSign(g,pp),`${pp.n} 합류 소식에 팬들은…`),300)}
   g.pendSign.shift();g.sgSel=null;saveGame()}
 function loanBox(){const d=g.loan||0,K=loanCap(g),pc=Math.min(100,d/K*100);
   return`<div class="loanbox"><h4>💳 대출</h4><div class="lbar"><i style="width:${pc}%" class="${pc>=60?'hot':''}"></i></div>
@@ -1569,13 +1569,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   else if(a==='prun'){if(busy||g.phase!=='post')return;g.pf=true;postPlay(true);return}
   else if(a==='pstop'){g.pf=false;render();return}
   else if(a==='pdone'){if(busy){clearInterval(busy);clearTimeout(busy);busy=null;window.__skip=null}g.pf=false;g.pqi=g.pq?g.pq.length:0;g.pq=null;g.phase='result'}
-  else if(a==='ch'){const c0=C(g),ids0=new Set(c0.sq.map(x=>x.id)),snap=c0.sq.slice(),cb=g.cash;const t=runEv(g,+i);if(t==null)return;g.out=t;{const gone=snap.filter(x=>!c0.sq.some(y=>y.id===x.id)),add=c0.sq.filter(x=>!ids0.has(x.id));if(gone.length){const top=gone.sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSell(g,top,Math.max(0,g.cash-cb)),`${top.n} 이적 소식에 팬들은…`),400)}else if(add.length){const top=add.sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSign(g,top),`${top.n} 합류 소식에 팬들은…`),400)}}if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2600);return}}
+  else if(a==='ch'){const c0=C(g),ids0=new Set(c0.sq.map(x=>x.id)),snap=c0.sq.slice(),cb=g.cash;const t=runEv(g,+i);if(t==null)return;g.out=t;{const gone=snap.filter(x=>!c0.sq.some(y=>y.id===x.id)),add=c0.sq.filter(x=>!ids0.has(x.id));if(gone.length){const top=gone.sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSell(g,top,Math.max(0,g.cash-cb)),`${top.n} 이적 소식에 팬들은…`),400)}else if(add.some(x=>x.mir||x.star)){const top=add.filter(x=>x.mir||x.star)[0];setTimeout(()=>snsPop(snsSign(g,top),`${top.n} 합류 소식에 팬들은…`),400)}}if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2600);return}}
   else if(a==='sgpick'){g.sgSel=i;card();return}
   else if(a==='sgok'||a==='sgno'){signResolve(g,a==='sgok');if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2200);return}}
   else if(a==='next'){resume();return}
   else if(a==='dpos'){g.dpos=i;drPanel();return}
   else if(a==='draw'){const p=drawP(g,+i,g.dpos);if(p){if(p.mir||p.star)setTimeout(()=>gachaFx(p),80)}}
-  else if(a==='sign'){if(sign(g)){const p=C(g).sq.at(-1);if(p&&p.dexNew){delete p.dexNew;dexToast(p)}if(p&&!p.mir&&!p.star)setTimeout(()=>snsPop(snsSign(g,p),`${p.n} 영입 소식에 팬들은…`),300);else if(p)setTimeout(()=>snsPop(snsSign(g,p),`${p.n} 영입 소식에 팬들은…`),2600)}}
+  else if(a==='sign'){if(sign(g)){const p=C(g).sq.at(-1);if(p&&p.dexNew){delete p.dexNew;dexToast(p)}if(p&&(p.mir||p.star))setTimeout(()=>snsPop(snsSign(g,p),`${p.n} 영입 소식에 팬들은…`),2600)}}
   else if(a==='rel'){const c0=C(g),pp=c0.sq.find(x=>x.id===i),cb=g.cash;release(g,i);if(pp&&!c0.sq.includes(pp)){const got=g.cash-cb;setTimeout(()=>snsPop(snsSell(g,pp,got),`${pp.n} 이적 소식에 팬들은…`),200)}}
   else if(a==='manual'){clearTimeout(autoT);g.ffRes=false;g.S.ei++;g.out=null;g.phase='season'}
   else if(a==='go')proceed(g);
