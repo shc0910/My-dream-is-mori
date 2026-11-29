@@ -883,7 +883,7 @@ function finish(g){const S=g.S,c=C(g),T=S.T,table=sortT(S),rank=table.findIndex(
   const avgAtt=S.atts.length?Math.round(S.atts.reduce((a,b)=>a+b,0)/S.atts.length):0,f0=g.fans;
   const pr=g.price/REFP[T],pf=pr>1.4?-Math.min(.15,.06*(pr-1.4)):pr<.8?.02:0;
   g.fans=Math.round(Math.max(FAN0[nT]*.4,g.fans*(1+pf+.02*(g.pred-rank)+(up?.3:0)-(down?.15:0)+(champ?.12:0)+(euro?CK(euro.comp).fan*euro.best:0))+(FAN0[nT]-g.fans)*.08));
-  g.pat+=(g.pred-rank)*2+(up?15:0)-(down?20:0)+(champ?10:0)-(pr>1.4?8:0)+(pr<.8?3:0);g.pat+=(60-g.pat)*.2;
+  g.pat+=(g.pred-rank)*2+(up?15:0)-(down?20:0)+(champ?10:0)-(pr>1.4?8:0)+(pr<.8?3:0);
   if(nT!==T)g.price=g.price*REFP[nT]/REFP[T];g.price=clampPrice(g,g.price);
   g.mor+=(g.pred-rank)*1.5+(up?8:0)-(down?10:0);
   g.debt=(g.cash-(g.loan||0))<-30*UNIT[T]?(g.debt||0)+1:0;
@@ -894,7 +894,7 @@ function finish(g){const S=g.S,c=C(g),T=S.T,table=sortT(S),rank=table.findIndex(
   for(const t of g.teams){const tg=.5*t.b+.5*TM[t.tier];if(t.id===g.club)continue;t.str+=(tg-t.str)*.25+gauss()*2.5;t.str=cl(Math.round(t.str),12,99)}
   if(!g.ai&&g.pq&&g.pq.length){g.pendAge=1;g.last.sq=[]}else g.last.sq=ageSquad(g);
   for(const f of g.foreign)f.str=cl(Math.round(f.str+(f.b-f.str)*.3+gauss()*2.5),65,99);
-  g.mor+=(55-g.mor)*.3;fix(g);g.season++;g.phase=g.pq&&g.pq.length?'post':'result'}
+  fix(g);g.season++;g.phase=g.pq&&g.pq.length?'post':'result'}
 const RB=.65,RBT=2,TOPK=33,LOWB={6:3.5,7:2,5:2.6,4:2.2,3:2,2:1.8},RBM={1:RB,2:RB,3:.4,4:.35},TKM={1:TOPK,2:TOPK,3:26,4:25,5:24};
 const MAXS=30,MAXX=40,TOPS=10,EUB=1,REG=.2,SCB=.3,TRB=.15,TRT=.6,DCAP=4,ROFF=-3;
 const endS=g=>g.firstTop?Math.min(MAXX,Math.max(MAXS,g.firstTop+TOPS-1)):MAXS;
