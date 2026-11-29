@@ -285,6 +285,12 @@ button,input,select{font-family:inherit}button.go{background:#19503e;color:white
 .lbmsg{font-weight:700}.lbhelp{font-size:.8em;opacity:.75}
 .lbopen{display:block;width:100%;margin:0 0 14px}
 .go.lock{opacity:.55;filter:grayscale(.6)}
+.sns{border:3px solid #22201c;border-radius:12px;background:#fff;margin:10px 0;overflow:hidden;color:#22201c}.snsh{background:#1f3a2e;color:#fff;font-weight:700;padding:7px 10px;font-size:14px}
+.snsp{display:flex;gap:8px;padding:8px 10px;border-top:1px solid #e6e1d3}.snsp:first-of-type{border-top:0}.snsp p{margin:2px 0 3px;font-size:14px;line-height:1.4}.snsp b{font-size:13px;color:#3a5a8c}.snsp small{color:#8a8578;font-size:11px}
+.snsa{flex:0 0 32px;height:32px;border-radius:50%;background:#ffd45c;border:2px solid #22201c;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.snspop{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(380px,94vw);z-index:60;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:snsIn .3s ease-out}.snspop .sns{margin:0 0 6px}.snspop>button{display:block;margin:0 auto;background:#fff}
+@keyframes snsIn{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}@media (prefers-reduced-motion:reduce){.snspop{animation:none}}
+.rescue{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lopts .opt[disabled]{opacity:.5}
 .oopn{color:#c0392b;margin:0 0 6px}.fc.oop{outline:2px dashed #d9534f;outline-offset:-2px}.fc em{display:block;font-style:normal;font-size:9px;color:#d9534f;font-weight:700;line-height:1}
 .langb{white-space:nowrap}html[data-lang=ko] .langb{background:#ffd45c;color:#22201c}html[data-lang=ko] .l-en,html:not([data-lang=ko]) .l-ko{display:none}.langrow{display:flex;align-items:center;gap:10px;margin:10px 0 4px}.langrow span{font-weight:700}
 .dbt{display:inline-block;margin-left:6px;color:#ff8a7a;font-weight:700;font-size:.85em}.loanb{display:block;width:100%;margin-top:10px}
@@ -348,6 +354,8 @@ const OPIN=['tix','mer','tv','spon','prize','bonus','eu'],OPOUT=['wag','upk'],FL
 function cash(g,amt,k){amt=Math.round(amt);if(!amt)return;g.cash+=amt;const L=g.led||(g.led={});L[k]=(L[k]||0)+amt}
 const ledSum=(L,ks)=>ks.reduce((a,k)=>a+(L[k]||0),0);
 const loanCap=g=>LOANC*U(g);
+function settleDebt(g,extra=0){const S=g.S,d=(g.loan||0)+extra;if(d<=0)return 0;const n=S&&S.fx?S.fx.length:30,left=(S&&(g.phase==='season'||g.phase==='event'))?Math.max(0,n-S.r):(g.phase==='pre'?n:n);return Math.round(d*Math.pow(1+LOANR/n,left))}
+const rescueNeed=g=>Math.max(0,Math.ceil((g.loan||0)-LOANC*UNIT[g.last.T]));
 function borrow(g,amt){amt=Math.round(amt);if(amt<=0)return;g.loan=(g.loan||0)+amt;cash(g,amt,'loan')}
 function repay(g,amt){amt=Math.round(Math.min(amt,g.loan||0,Math.max(0,g.cash)));if(amt<=0)return 0;g.loan-=amt;cash(g,-amt,'loan');return amt}
 const pay=(g,n)=>{g.cash-=Math.round(n*U(g))};
@@ -827,7 +835,7 @@ function step(g){ensure11(g);const S=g.S;
   if(mm){const d=mm[0]===g.club?mm[2]-mm[3]:mm[3]-mm[2];(S.my=S.my||[]).push(d>0?'W':d<0?'L':'D');g.pat+=d>0?.6:d<0?-.6:0}
   const w=Math.round(wageBill(g)/S.fx.length);S.fy.wag+=w;cash(g,-w,'wag');S.lastAtt=null;S.lastInc=0;
   if(mm&&mm[0]===g.club){const att=attend(g),fr=g.freeHome;if(fr)g.freeHome=0;S.lastFree=!!fr;const t=fr?0:Math.round(att*g.price),m=Math.round(att*merch(g));S.fy.tix+=t;S.fy.mer+=m;cash(g,t,'tix');cash(g,m,'mer');S.atts.push(att);S.lastAtt=att;S.lastInc=t+m}else S.lastFree=false
-  S.lastWage=w;fix(g);S.r++}
+  S.lastWage=w;if(g.loan>0){g.loanFr=(g.loanFr||0)+g.loan*LOANR/Math.max(1,S.fx.length);const k=Math.floor(g.loanFr);if(k>0){g.loan+=k;g.loanFr-=k;S.lint=(S.lint||0)+k}}fix(g);S.r++}
 function tie(g,a,b,mode){let x,y,t,legs=null;
   if(mode==='two'){const[p,q]=game(g,b,a),[u,v]=game(g,a,b);x=q+u;y=p+v;t=`합계 ${x}:${y}`;legs=[{h:b,a:a,x:p,y:q},{h:a,a:b,x:u,y:v}]}else{[x,y]=game(g,a,b,mode==='final');t=`${x}:${y}`}
   const w=x>y?a:x<y?b:pens(g,a,b);if(x===y)t+=' (승부차기)';return legs?{a,b,w,t,legs}:{a,b,w,t}}
@@ -873,8 +881,8 @@ function finish(g){const S=g.S,c=C(g),T=S.T,table=sortT(S),rank=table.findIndex(
   g.pat+=(g.pred-rank)*2+(up?15:0)-(down?20:0)+(champ?10:0)-(pr>1.4?8:0)+(pr<.8?3:0);g.pat+=(60-g.pat)*.2;
   if(nT!==T)g.price=g.price*REFP[nT]/REFP[T];g.price=clampPrice(g,g.price);
   g.mor+=(g.pred-rank)*1.5+(up?8:0)-(down?10:0);
-  g.debt=g.cash<-30*UNIT[nT]?(g.debt||0)+1:0;
-  let lint=0;if(g.loan>0){lint=Math.round(g.loan*LOANR);g.loan+=lint}const lbk=(g.loan||0)>LOANC*UNIT[T];
+  g.debt=(g.cash-(g.loan||0))<-30*UNIT[T]?(g.debt||0)+1:0;
+  const lint=S.lint||0;const lbk=(g.loan||0)>LOANC*UNIT[T];
   g.last={rank,T,nT,up,down,champ,euro,myPo,poWin:myPo&&myPo.w===g.club,pred:g.pred,fy,avgAtt,fans0:f0,broke:g.debt>=2||lbk,loanBroke:lbk,lint,warn:g.debt===1};
   const ld=g.ai?null:seasonLeaders(g);if(ld){const RC=g.rec=g.rec||{};for(const k of['g','a','rt','cs'])if(ld[k]&&(!RC[k]||ld[k].v>RC[k].v))RC[k]={...ld[k],s:g.season}}
   g.hist.push({leagueWins:S.tb[g.club].w,leagueGames:S.tb[g.club].w+S.tb[g.club].d+S.tb[g.club].l,s:g.season,id:c.id,T,rank,n,up,down,champ,ld,po:myPo&&myPo.w===g.club,euro:euro?euro.best:0,comp:euro?euro.comp:null,att:avgAtt,net:fy.net,flow:fy.flow,cash:g.cash,nT});
@@ -885,7 +893,7 @@ function finish(g){const S=g.S,c=C(g),T=S.T,table=sortT(S),rank=table.findIndex(
 const RB=.65,RBT=2,TOPK=33,LOWB={6:3.5,7:2,5:2.6,4:2.2,3:2,2:1.8},RBM={1:RB,2:RB,3:.4,4:.35},TKM={1:TOPK,2:TOPK,3:26,4:25,5:24};
 const MAXS=30,MAXX=40,TOPS=10,EUB=1,REG=.2,SCB=.3,TRB=.15,TRT=.6,DCAP=4,ROFF=-3;
 const endS=g=>g.firstTop?Math.min(MAXX,Math.max(MAXS,g.firstTop+TOPS-1)):MAXS;
-function proceed(g){if(g.last.broke){g.phase='end';g.endR='파산'}else if(g.season>endS(g)){g.phase='end';g.endR=`${g.hist.length}시즌 완주`}else startSeason(g)}
+function proceed(g){if(g.last.loanBroke&&(g.loan||0)<=LOANC*UNIT[g.last.T]){g.last.loanBroke=false;g.last.broke=g.debt>=2}if(g.last.broke){g.phase='end';g.endR='파산'}else if(g.season>endS(g)){g.phase='end';g.endR=`${g.hist.length}시즌 완주`}else startSeason(g)}
 const clubValue=g=>g.facSpent+C(g).sq.reduce((a,p)=>a+sellVal(g,p),0)+Math.max(0,g.cash)-(g.loan||0);
 function score(g){let s=g.euroWins*30+(g.uelWins||0)*12+(g.ueclWins||0)*6+g.t1s+g.promos;for(const t of g.titles)s+=[0,15,6,3,1,1,1,1][t.t];for(const h of g.hist)s+=(h.comp==='ucl'||!h.comp)?(h.euro>=3?5:h.euro===2?2:0):(h.euro>=3?1:0);return s}
 function grade(g){const b=g.endR==='파산'?' (파산)':'';if(g.euroWins>=2)return'유럽의 왕조'+b;if(g.euroWins)return'UCL 제패 구단주'+b;if(g.titles.some(t=>t.t===1))return'프리미어리그 챔피언 구단주'+b;if(g.uelWins)return'유로파리그 우승 구단주'+b;if(g.ueclWins)return'컨퍼런스리그 우승 구단주'+b;if(g.peak===1)return'EPL 구단주'+b;if(g.peak===2)return'챔피언십 구단주'+b;if(g.peak===3)return'리그 원 구단주'+b;if(g.peak===4)return'4부리그 구단주'+b;if(g.peak===5)return'내셔널리그 구단주'+b;if(g.peak===6)return'카운티 리그 구단주'+b;return'동네 조기축구 회장님'+b}
@@ -972,16 +980,45 @@ function signResolve(g,ok){const p=g.pendSign&&g.pendSign[0];if(!p)return;const 
   if(ok){const w=c.sq.find(x=>x.id===g.sgSel);if(!w)return;const i=c.sq.indexOf(w);c.sq.splice(i,1);if(g.tk)delete g.tk[w.n];c.sq.push(p);recalc(g);setPred(g);
     g.out+=`<br><b>영입</b> ${p.n} (${PN[p.pos]}, OVR ${p.ovr}) · <b>방출</b> ${w.n} (${PN[w.pos]}, OVR ${w.ovr})`}
   else g.out+=`<br><b>영입 취소</b> — ${p.n} (${PN[p.pos]}, OVR ${p.ovr})는 합류하지 않았다.`;
+  if(ok){const pp=p;setTimeout(()=>snsPop(snsSign(g,pp),`${pp.n} 합류 소식에 팬들은…`),300)}
   g.pendSign.shift();g.sgSel=null;saveGame()}
 function loanBox(){const d=g.loan||0,K=loanCap(g),pc=Math.min(100,d/K*100);
   return`<div class="loanbox"><h4>💳 대출</h4><div class="lbar"><i style="width:${pc}%" class="${pc>=60?'hot':''}"></i></div>
-  <div class="lrow"><span>부채 <b class="${d>0?'dn':''}">${fm(d)}</b></span><span>다음 시즌 이자 ${fm(Math.round(d*LOANR))}</span><span>파산 한도 <b class="dn">${fm(K)}</b></span></div>
-  <p class="note">시즌이 끝날 때마다 부채 전체의 ${Math.round(LOANR*100)}%가 이자로 쌓입니다. 파산 한도를 넘은 채 시즌이 끝나면 <b>파산 엔딩</b>입니다. 한도는 소속 리그에 따라 달라집니다.</p>
+  <div class="lrow"><span>부채 <b class="${d>0?'dn':''}">${fm(d)}</b></span><span>정산 예상 부채 ${fm(settleDebt(g))}</span><span>파산 한도 <b class="dn">${fm(K)}</b></span></div>
+  <p class="note">경기 라운드마다 부채 잔액에 비례해 이자가 쌓입니다 (시즌 내내 빌리면 약 ${Math.round(LOANR*100)}%). 시즌 정산 때 부채가 파산 한도를 넘으면 <b>파산 엔딩</b>입니다. 적자 경고는 <b>자금 − 부채</b>로 판정합니다. 한도는 소속 리그에 따라 달라집니다.</p>
   ${g.phase==='end'?'':`<div class="acts"><button class="go" data-a="loan">대출 받기</button>${d>0?`<button class="ghost" data-a="rpay" data-i="10">${M(g,10)} 상환</button><button class="ghost" data-a="rpay" data-i="all">전액 상환</button>`:''}</div>`}</div>`}
 function loanModal(){$('lnm')?.remove();const o=document.createElement('div');o.className='rbm';o.id='lnm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','lnmt');const d=g.loan||0,K=loanCap(g);
-  o.innerHTML=`<div class="rbb"><h3 id="lnmt">💳 대출 받기</h3><p class="out lwarn"><b>⚠ 파산할 수 있어요.</b><br>빌린 돈 전체에 매 시즌 이자 ${Math.round(LOANR*100)}%가 쌓이고, 부채가 ${fm(K)}를 넘은 채 시즌이 끝나면 구단이 압류됩니다 (파산 엔딩).</p><p>현재 부채 <b>${fm(d)}</b> · 자금 <b>${fm(g.cash)}</b></p>
-  <div class="lopts">${[10,30,100].map(n=>{const nd=d+n*U(g);return`<button class="opt" data-a="borrow" data-i="${n}"><b>${M(g,n)} 빌리기</b><span>대출 후 부채 ${fm(nd)} · 시즌 이자 ${fm(Math.round(nd*LOANR))}${nd>K?' · <b class="dn">파산 한도 초과!</b>':''}</span></button>`}).join('')}</div>
+  o.innerHTML=`<div class="rbb"><h3 id="lnmt">💳 대출 받기</h3><p class="out lwarn"><b>⚠ 파산할 수 있어요.</b><br>경기 라운드마다 부채 잔액에 비례해 이자가 쌓입니다 (시즌 내내 빌리면 약 ${Math.round(LOANR*100)}%). 시즌 정산 때 부채가 파산 한도를 넘으면 구단이 압류됩니다 (파산 엔딩).</p><p>현재 부채 <b>${fm(d)}</b> · 자금 <b>${fm(g.cash)}</b><br>정산 예상 부채 <b class="${settleDebt(g)>K?'dn':''}">${fm(settleDebt(g))}</b> / 파산 한도 <b>${fm(K)}</b></p>
+  <div class="lopts">${[10,30,100].map(n=>{const nd=d+n*U(g),sd=settleDebt(g,n*U(g)),no=sd>K;return`<button class="opt" data-a="borrow" data-i="${n}" ${no?'disabled':''}><b>${M(g,n)} 빌리기</b><span>대출 후 부채 ${fm(nd)} · 정산 예상 ${fm(sd)} / 한도 ${fm(K)}${no?' · <b class="dn">한도 초과로 불가</b>':''}</span></button>`}).join('')}</div>
   <div class="acts"><button class="ghost" data-a="loan-x">닫기</button></div></div>`;document.body.appendChild(o);o.querySelector('[data-a=loan-x]').focus()}
+
+/* ===== 팬 SNS 반응 ===== */
+const SNSU=['동네축구광','원정석3열','직관러_92','전술충','막걸리홀리건','유니폼수집가','구단주_OUT','회장님팬클럽','사커통계봇','하프타임치킨','골대뒤응원단','벤치워머','시즌권20년차','축구는과학','오프사이드요정','현수막장인','캡틴덕후','이적시장중독','라커룸소식통','관중석고양이'];
+const snsPick=a=>a[Math.floor(Math.random()*a.length)];
+function snsPosts(lines,mood){const used=new Set();return lines.slice(0,4).map(t=>{let u;do u=snsPick(SNSU);while(used.has(u)&&used.size<SNSU.length);used.add(u);const base=mood>0?400:mood<0?250:120;return{u,t,lk:Math.round(base*(.3+Math.random()*1.7)),rt:Math.round(base*.25*(.2+Math.random()))}})}
+function snsSign(g,p){const c=C(g),L=lineup(c),ws=worstStart(c,p.pos),bst=Math.max(...L.map(x=>x.ovr)),cl=C(g).n,n=p.n;
+  if(p.star)return snsPosts([`${n}???? 진짜 ${n} 맞음?? 손 떨려서 글이 안 써진다`,`우리 ${cl}에 ${n} 온다고... 회장님 평생 충성합니다`,`${n} 오피셜 뜬 거 보고 시즌권 3장 더 삼 ㅋㅋㅋ`,`다른 팀 팬들 지금 다 우리 구단 검색 중 ㅋㅋ`].sort(()=>Math.random()-.5),1);
+  if(p.mir)return snsPosts([`${n} 영상 찾아봤는데 이 나이에 이게 된다고? 초신성 맞다`,`당장은 OVR 낮아도 몇 년 뒤 우리 팀 에이스 확정`,`스카우트팀 보너스 줘라 진짜`,`벌써 빅클럽이 노린다는 루머 돈다... 절대 팔지 마`].sort(()=>Math.random()-.5),1);
+  if(p.ovr>=bst)return snsPosts([`${n} 영입 미쳤다. 바로 팀 최고 선수네`,`OVR ${p.ovr}?? 이 리그에서 이건 반칙 아님?`,`회장님 이번엔 제대로 하셨네요 인정`,`${n} 유니폼 마킹 벌써 품절이래 ㅋㅋ`].sort(()=>Math.random()-.5),1);
+  if(p.ovr>=ws)return snsPosts([`${n} 괜찮은 영입. 주전 경쟁 붙겠다`,`${PN[p.pos]} 쪽 늘 아쉬웠는데 잘 채웠네`,`적당한 가격에 적당한 선수. 이게 운영이지`,`일단 지켜보자. 데뷔전이 중요함`].sort(()=>Math.random()-.5),0);
+  return snsPosts([`${n}...? 누군데? 검색해도 안 나옴`,`OVR ${p.ovr}면 지금 벤치보다도 못한데 왜 데려옴`,`회장님 스카우트 누가 하는 거임 진짜`,`그래도 우리 선수 됐으니 응원은 한다…`].sort(()=>Math.random()-.5),-1)}
+function snsSell(g,p,price){const c=C(g),n=p.n,cl=c.n,top=p.ovr>=Math.max(0,...lineup(c).map(x=>x.ovr));
+  if(p.star||p.mir||top)return snsPosts([`${n} 판다고?? 회장님 제정신이세요?`,`${cl} 이제 뭐로 버팀... ${n} 없는 시즌 상상도 안 됨`,`#구단주_OUT 해시태그 다시 꺼내야 하나`,`${price?`${fm(price)} 받고 레전드를 넘김. 역사가 기억할 거다`:'이건 팬들에 대한 배신이다'}`].sort(()=>Math.random()-.5),-1);
+  if(p.ovr>=worstStart(c,p.pos)-2)return snsPosts([`${n} 정들었는데 아쉽네. 어디 가서도 잘해라`,`주전급 하나 빠졌는데 대체자는 있는 거지?`,`${price?`${fm(price)}면 나쁘진 않은 거래`:'이유가 있겠지…'}`,`고마웠다 ${n}`].sort(()=>Math.random()-.5),0);
+  return snsPosts([`${n} 정리 잘했다. 자리만 차지하던 선수`,`${price?`벤치 자원으로 ${fm(price)}면 남는 장사`:'임금 아낀 걸로 만족'}`,`이 돈으로 제대로 된 선수 좀 뽑아주세요`,`굿바이 ${n}. 솔직히 기억이 잘 안 남`].sort(()=>Math.random()-.5),1)}
+function snsSeason(g,L){const c=C(g),cl=c.n,ow=g.owner,rk=L.rank,tn=TN[L.T],lines=[];let mood=0;
+  if(L.euro){mood=1;lines.push(`${cl} 유럽 정상!!! 동네 공터에서 시작한 팀이 여기까지 왔다`,`눈물 난다. 이 클럽 팬인 게 자랑스럽다`,`${ow} 회장님 동상 세워야 함 진지하게`)}
+  else if(L.champ){mood=1;lines.push(`${tn} 우승!!! ${cl} 챔피언!!!`,`우승 트로피 들어 올리는 거 보고 소리 질렀다`,`${ow} 회장님 믿고 따라온 보람이 있다`)}
+  if(L.up){mood=1;lines.push(`승격 확정!!! 다음 시즌엔 ${TN[L.nT]}다`,`한 계단 더 올라간다. 이 맛에 축구 본다`,`승격 파티 어디서 함? 동네 치킨집 다 예약 끝났대 ㅋㅋ`)}
+  if(L.down){mood=-1;lines.push(`강등... 할 말이 없다`,`${ow} 회장님 이번 시즌 운영 설명 좀 해주세요`,`#구단주_OUT 다시 시작합니다`,`그래도 내년에 바로 올라오자. 시즌권 끊는다`)}
+  if(!lines.length){if(rk<=3){mood=1;lines.push(`${tn} ${rk}위! 아쉽지만 충분히 잘했다`,`승격 문턱까지 왔다. 내년엔 간다`)}else if(rk>=Math.max(4,(L.n||20)-3)){mood=-1;lines.push(`${rk}위… 이게 우리 실력이냐`,`선수 보강 안 하면 내년엔 진짜 위험하다`)}else lines.push(`${tn} ${rk}위. 무난하다면 무난한 시즌`,`중위권 탈출하려면 확실한 영입 하나 필요함`)}
+  if(L.loanBroke||(g.loan>0&&g.loan>loanCap(g)*.6))lines.push(`근데 빚이 너무 많은 거 아님? 재정 걱정된다`);
+  else if(L.warn)lines.push(`장부 보니까 적자가 심각하던데 괜찮은 거 맞죠?`);
+  if(L.lint)lines.push(`이자로만 ${fm(L.lint)} 나갔다는 거 실화냐`);
+  if(g.pat>=75)lines.push(`${ow} 회장님 사랑합니다 ❤`);else if(g.pat<35)lines.push(`관중석 빈자리 보면 팬 마음 알 텐데`);
+  const pick=lines.sort(()=>Math.random()-.5);return snsPosts(pick,mood)}
+function snsHtml(posts,title){return`<div class="sns"><div class="snsh">📱 ${title}</div>${posts.map(x=>`<div class="snsp"><span class="snsa">${x.u.slice(0,1)}</span><div><b>@${hx(x.u)}</b><p>${hx(x.t)}</p><small>♥ ${x.lk.toLocaleString()}\xa0\xa0↻ ${x.rt.toLocaleString()}</small></div></div>`).join('')}</div>`}
+function snsPop(posts,title){$('snsm')?.remove();const o=document.createElement('div');o.id='snsm';o.className='snspop';o.setAttribute('role','status');o.innerHTML=snsHtml(posts,title)+'<button class="ghost" data-a="sns-x">닫기</button>';document.body.appendChild(o);clearTimeout(window.__snsT);window.__snsT=setTimeout(()=>o.remove(),9000)}
 function holes(g){const c=C(g),N=needOf(c),o=[];for(const q of POS){const n=c.sq.filter(x=>x.pos===q&&!x.inj).length;if(n<N[q])o.push([q,N[q]-n])}return o}
 function holeModal(){$('hlm')?.remove();const H=holes(g),c=C(g),o=document.createElement('div');o.className='rbm';o.id='hlm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','hlmt');
   const fm=(c.fm||'4-4-2');o.innerHTML=`<div class="rbb"><h3 id="hlmt">🔒 시즌을 시작할 수 없습니다</h3><p>현재 포메이션(<b>${fm}</b>)을 채울 선수가 모자랍니다.</p><ul>${H.map(([q,n])=>`<li><b>${PN[q]}</b> ${n}명 부족</li>`).join('')}</ul><p class="note">선수 뽑기로 채우거나, 급한 대로 동네에서 임시 선수를 데려올 수 있습니다. 임시 선수는 실력이 낮지만 이적료 없이 연봉만 받습니다.</p>
@@ -1000,9 +1037,12 @@ function retireNow(){if(!g||g.phase==='end'||!g.hist.length)return;try{clearTime
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='loan'){ev.stopImmediatePropagation();if(g&&g.phase!=='end')loanModal();return}
   if(a==='loan-x'){ev.stopImmediatePropagation();$('lnm')?.remove();return}
-  if(a==='borrow'){ev.stopImmediatePropagation();if(!g||g.phase==='end')return;borrow(g,+b.dataset.i*U(g));saveGame();render();loanModal();return}
+  if(a==='borrow'){ev.stopImmediatePropagation();if(!g||g.phase==='end')return;const amt=+b.dataset.i*U(g);if(settleDebt(g,amt)>loanCap(g))return;borrow(g,amt);saveGame();render();loanModal();return}
   if(a==='rpay'){ev.stopImmediatePropagation();if(!g)return;const n=b.dataset.i==='all'?Infinity:+b.dataset.i*U(g);repay(g,n);saveGame();render();return}
   if(a==='lang'){ev.stopImmediatePropagation();setLang(LANG==='ko'?'en':'ko');return}
+  if(a==='rescue'){ev.stopImmediatePropagation();if(!g||!g.last||!g.last.loanBroke)return;const need=rescueNeed(g);if(g.cash<need)return;repay(g,need);if((g.loan||0)<=LOANC*UNIT[g.last.T]){g.last.loanBroke=false;g.last.broke=g.debt>=2;g.last.rescued=need}saveGame();render();return}
+  if(a==='rescue-no'){ev.stopImmediatePropagation();if(!g||!g.last)return;g.last.giveUp=1;proceed(g);saveGame();render();return}
+  if(a==='sns-x'){ev.stopImmediatePropagation();$('snsm')?.remove();return}
   if(a==='hole-x'){ev.stopImmediatePropagation();$('hlm')?.remove();return}
   if(a==='hole-draw'){ev.stopImmediatePropagation();$('hlm')?.remove();g.dpos=b.dataset.i;render();showTab('squad');setTimeout(()=>{const d=$('dr');if(d)d.scrollIntoView({block:'start'})},50);return}
   if(a==='hole-temp'){ev.stopImmediatePropagation();$('hlm')?.remove();holeTemp();render();return}
@@ -1273,9 +1313,10 @@ function card(){const el=$('cd');let o='';
   else if(g.phase==='result'){const L=g.last,f=L.fy,nw=g.news&&g.news.at(-1),hd=L.champ?`${TN[L.T]} 우승!`:L.up?`${L.rank}위 · ${L.poWin?'플레이오프 거쳐 ':''}${TN[L.nT]} 승격`:L.down?`${L.rank}위 · 강등`:`최종 ${L.rank}위`;
     o=`<div class="kick">${yr(g.season-1)} 시즌 결과 · 예상 ${L.pred}위</div><h2>${hd}</h2>
     <div class="acts top"><button class="go" data-a="go">${L.broke?'결산 보기':g.season>endS(g)?'최종 결산':'다음 시즌 준비 ▶'}</button><button class="ghost" data-a="ptab" data-i="fin">재무 결산 자세히</button><button class="ghost" data-a="ptab" data-i="rec">뉴스 · 순위</button></div>
-    <p class="out">${L.lint?`<b>대출 이자</b> ${fm(L.lint)}가 부채에 더해졌다. 현재 부채 ${fm(g.loan)}.<br>`:''}${L.loanBroke?`<b>파산.</b> 부채 ${fm(g.loan)}가 한도를 넘었다. 채권단이 구단을 압류한다.`:L.broke?'<b>파산.</b> 2시즌 연속 자금이 바닥났다. 리그 사무국이 구단을 압류한다.':L.warn?`<b>재정 경고.</b> 자금 ${fm(g.cash)}. 다음 시즌 끝에도 ${M(g,-30)} 아래면 파산.`:`팬 만족도 ${g.pat}. ${g.pat>=70?'팬들이 구단주 이름을 연호한다.':g.pat>=40?'팬들은 일단 지켜보는 중.':'"구단주 OUT" 걸개가 늘고 있다.'}`}</p>
+    <p class="out">${L.lint?`<b>대출 이자</b> ${fm(L.lint)}가 부채에 더해졌다. 현재 부채 ${fm(g.loan)}.<br>`:''}${L.rescued?`<b>구단 유지.</b> ${fm(L.rescued)}를 갚아 부채가 파산 한도 아래로 내려왔다.<br>`:''}${L.loanBroke&&g.debt<2?`<b>⚠ 파산 위기.</b> 이자 포함 부채 ${fm(g.loan)}가 파산 한도 ${fm(LOANC*UNIT[L.T])}를 넘었다.<br><b>${fm(rescueNeed(g))}</b>를 갚으면 구단을 유지합니다. 현재 자금 ${fm(g.cash)}.<span class="rescue">${g.cash>=rescueNeed(g)?`<button class="go" data-a="rescue">${fm(rescueNeed(g))} 상환하고 구단 유지</button>`:`<b class="dn">자금이 ${fm(rescueNeed(g)-g.cash)} 모자라 갚을 수 없습니다.</b>`}<button class="ghost" data-a="rescue-no">파산을 받아들인다</button></span>`:L.loanBroke?`<b>파산.</b> 부채 ${fm(g.loan)}가 한도를 넘었다. 채권단이 구단을 압류한다.`:L.broke?'<b>파산.</b> 2시즌 연속 자금이 바닥났다. 리그 사무국이 구단을 압류한다.':L.warn?`<b>재정 경고.</b> 자금 − 부채 ${fm(g.cash-(g.loan||0))}. 다음 시즌 끝에도 ${fm(-30*UNIT[L.T])} 아래면 파산.`:`팬 만족도 ${g.pat}. ${g.pat>=70?'팬들이 구단주 이름을 연호한다.':g.pat>=40?'팬들은 일단 지켜보는 중.':'"구단주 OUT" 걸개가 늘고 있다.'}`}</p>
     <div class="ex"><div><b class="${f.net<0?'dn':'up'}">${fm(f.net)}</b><span>운영손익</span></div><div><b class="${f.flow<0?'dn':'up'}">${fm(f.flow)}</b><span>현금 증감</span></div><div><b class="${g.cash<0?'dn':''}">${fm(f.cash1)}</b><span>기말 자금</span></div></div>
     <p class="note">평균 관중 ${L.avgAtt.toLocaleString()}명 · 팬 ${L.fans0.toLocaleString()} → ${g.fans.toLocaleString()}</p>
+    ${(()=>{if(!L.sns)L.sns=snsSeason(g,L);return snsHtml(L.sns,'시즌을 마친 팬들의 반응')})()}
     ${(()=>{const d=g.hist.at(-1)?.ld;return d?`<div class="ldb">${d.g?`<div><small>팀 득점왕</small><b>${d.g.n}</b><span>${d.g.v}골</span></div>`:''}${d.a?`<div><small>도움왕</small><b>${d.a.n}</b><span>${d.a.v}도움</span></div>`:''}${d.rt?`<div><small>최고 평점</small><b>${d.rt.n}</b><span>★${d.rt.v.toFixed(2)}</span></div>`:''}${d.cs?`<div><small>클린시트</small><b>${d.cs.n}</b><span>${d.cs.v}회</span></div>`:''}</div>`:''})()}
     ${L.myPo?`<p style="margin-top:12px"><b>승격 플레이오프</b></p><ul class="path">${L.myPo.log.filter(x=>x.a===g.club||x.b===g.club).map(x=>`<li>${x.lab} · ${tm(x.a).n} vs ${tm(x.b).n} ${x.t} → ${x.w===g.club?'승':'패'}</li>`).join('')}</ul>`:''}
     ${L.euro?`<p style="margin-top:12px"><b>${CK(L.euro.comp).n} · ${EU[L.euro.best]}</b></p><ul class="path">${L.euro.path.map(p=>`<li>${p.r} vs ${tm(p.o).n} ${p.s} ${p.w?'승':'패'}</li>`).join('')}</ul>`:''}
@@ -1528,14 +1569,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   else if(a==='prun'){if(busy||g.phase!=='post')return;g.pf=true;postPlay(true);return}
   else if(a==='pstop'){g.pf=false;render();return}
   else if(a==='pdone'){if(busy){clearInterval(busy);clearTimeout(busy);busy=null;window.__skip=null}g.pf=false;g.pqi=g.pq?g.pq.length:0;g.pq=null;g.phase='result'}
-  else if(a==='ch'){const t=runEv(g,+i);if(t==null)return;g.out=t;if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2600);return}}
+  else if(a==='ch'){const c0=C(g),ids0=new Set(c0.sq.map(x=>x.id)),snap=c0.sq.slice(),cb=g.cash;const t=runEv(g,+i);if(t==null)return;g.out=t;{const gone=snap.filter(x=>!c0.sq.some(y=>y.id===x.id)),add=c0.sq.filter(x=>!ids0.has(x.id));if(gone.length){const top=gone.sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSell(g,top,Math.max(0,g.cash-cb)),`${top.n} 이적 소식에 팬들은…`),400)}else if(add.length){const top=add.sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSign(g,top),`${top.n} 합류 소식에 팬들은…`),400)}}if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2600);return}}
   else if(a==='sgpick'){g.sgSel=i;card();return}
   else if(a==='sgok'||a==='sgno'){signResolve(g,a==='sgok');if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2200);return}}
   else if(a==='next'){resume();return}
   else if(a==='dpos'){g.dpos=i;drPanel();return}
   else if(a==='draw'){const p=drawP(g,+i,g.dpos);if(p){if(p.mir||p.star)setTimeout(()=>gachaFx(p),80)}}
-  else if(a==='sign'){if(sign(g)){const p=C(g).sq.at(-1);if(p&&p.dexNew){delete p.dexNew;dexToast(p)}}}
-  else if(a==='rel'){release(g,i);}
+  else if(a==='sign'){if(sign(g)){const p=C(g).sq.at(-1);if(p&&p.dexNew){delete p.dexNew;dexToast(p)}if(p&&!p.mir&&!p.star)setTimeout(()=>snsPop(snsSign(g,p),`${p.n} 영입 소식에 팬들은…`),300);else if(p)setTimeout(()=>snsPop(snsSign(g,p),`${p.n} 영입 소식에 팬들은…`),2600)}}
+  else if(a==='rel'){const c0=C(g),pp=c0.sq.find(x=>x.id===i),cb=g.cash;release(g,i);if(pp&&!c0.sq.includes(pp)){const got=g.cash-cb;setTimeout(()=>snsPop(snsSell(g,pp,got),`${pp.n} 이적 소식에 팬들은…`),200)}}
   else if(a==='manual'){clearTimeout(autoT);g.ffRes=false;g.S.ei++;g.out=null;g.phase='season'}
   else if(a==='go')proceed(g);
   else if(a==='restart'){g=null;pId=null;ovw=0;SAVE=readSave()}
