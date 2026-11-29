@@ -285,6 +285,7 @@ button,input,select{font-family:inherit}button.go{background:#19503e;color:white
 .lbmsg{font-weight:700}.lbhelp{font-size:.8em;opacity:.75}
 .lbopen{display:block;width:100%;margin:0 0 14px}
 .go.lock{opacity:.55;filter:grayscale(.6)}
+.oopn{color:#c0392b;margin:0 0 6px}.fc.oop{outline:2px dashed #d9534f;outline-offset:-2px}.fc em{display:block;font-style:normal;font-size:9px;color:#d9534f;font-weight:700;line-height:1}
 .langb{white-space:nowrap}html[data-lang=ko] .langb{background:#ffd45c;color:#22201c}html[data-lang=ko] .l-en,html:not([data-lang=ko]) .l-ko{display:none}.langrow{display:flex;align-items:center;gap:10px;margin:10px 0 4px}.langrow span{font-weight:700}
 .dbt{display:inline-block;margin-left:6px;color:#ff8a7a;font-weight:700;font-size:.85em}.loanb{display:block;width:100%;margin-top:10px}
 .loanbox{border:3px solid #22201c;border-radius:10px;padding:10px;margin:0 0 12px;background:#fffaf0}.loanbox h4{margin:0 0 6px}.lbar{position:relative;height:12px;border:2px solid #22201c;border-radius:6px;background:#eee;overflow:visible}.lbar i{display:block;height:100%;background:#3f9a46;border-radius:4px}.lbar i.hot{background:#d9534f}.lbar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#22201c}
@@ -302,7 +303,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 </head>
 <body>
 <header class="hd"><svg class="spr" id="spr" viewBox="0 0 64 80" aria-hidden="true"></svg><div><h1 id="gameHeading"></h1><p class="sub">조기축구 구단주 타이쿤</p></div></header><dialog id="folio" aria-labelledby="folioTitle"><div class="folioTop"><strong id="folioTitle"></strong><button id="folioClose">닫기</button></div><canvas class="recordCanvas" width="1080" height="790" id="poster"></canvas><div class="folioActions" id="looks"></div><div class="folioActions" id="exports"><button id="downloadRecord">PNG 저장</button><button id="sendRecord">결과 공유</button></div><p class="folioMsg" id="recordMsg" role="status"></p></dialog>
-<nav class="nav" id="nav"><div class="navi"><div class="strow"><div id="st"></div><button class="mini langb" data-a="lang"><span class="l-en">선수명 ENG</span><span class="l-ko">선수명 한글</span></button><button class="mini reb" id="retb" data-a="retire" hidden title="지금까지의 기록으로 커리어를 마무리"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>은퇴</span></button></div><div class="tabs ptabs" id="tabs" role="tablist"></div></div></nav>
+<nav class="nav" id="nav"><div class="navi"><div class="strow"><div id="st"></div><button class="mini reb" id="retb" data-a="retire" hidden title="지금까지의 기록으로 커리어를 마무리"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>은퇴</span></button></div><div class="tabs ptabs" id="tabs" role="tablist"></div></div></nav>
 <main class="wrap">
 <section class="tp" id="p-game"><div class="g2"><section class="pn" id="cd"></section><section class="pn" id="mini"></section></div></section>
 <section class="tp" id="p-squad" hidden><div class="g2"><div class="col"><section class="pn" id="dr"></section><section class="pn" id="mgp"></section></div><section class="pn" id="sq"></section></div></section>
@@ -526,15 +527,23 @@ const FORMS={'4-4-2':{GK:1,DF:4,MF:4,FW:2,att:1,def:1,rows:[['FW',2],['MF',4],['
  '5-3-2':{GK:1,DF:5,MF:3,FW:2,att:.95,def:.95,rows:[['FW',2],['MF',3],['DF',5]],d:'수비형 · 득점↓ 실점↓↓'},
  '3-4-3':{GK:1,DF:3,MF:4,FW:3,att:1.06,def:1.06,rows:[['FW',3],['MF',4],['DF',3]],d:'닥공 · 득점↑↑ 실점↑↑'}};
 const FMK=Object.keys(FORMS),needOf=c=>FORMS[c.fm]||FORMS['4-4-2'];
-function lineup(c){const L=[],N=needOf(c);for(const p of POS)L.push(...c.sq.filter(x=>x.pos===p&&!x.inj).sort((a,b)=>b.ovr-a.ovr).slice(0,N[p]));return L}
-function sqOvr(c){const L=lineup(c);let s=0,w=0;for(const p of L){const k=p.pos==='GK'?1.5:1;s+=p.ovr*k;w+=k}const miss=11-L.length;return(s+miss*8)/(w+miss)}
+const OOPM=(f,t)=>f===t?1:(t==='GK'||f==='GK')?.45:((f==='DF'&&t==='FW')||(f==='FW'&&t==='DF'))?.75:.85;
+function lineup(c){const L=[],N=needOf(c),slot=new Map(),used=new Set();
+  for(const p of POS){const ps=c.sq.filter(x=>x.pos===p&&!x.inj).sort((a,b)=>b.ovr-a.ovr).slice(0,N[p]);for(const x of ps){used.add(x.id);slot.set(x.id,p)}L.push(...ps)}
+  if(L.length<11){const rest=c.sq.filter(x=>!x.inj&&!used.has(x.id));for(const p of POS){let need=N[p]-L.filter(x=>slot.get(x.id)===p).length;while(need>0&&rest.length){rest.sort((a,b)=>b.ovr*OOPM(b.pos,p)-a.ovr*OOPM(a.pos,p));const x=rest.shift();slot.set(x.id,p);L.push(x);need--}}}
+  L.slot=slot;return L}
+const slotOf=(L,p)=>(L.slot&&L.slot.get(p.id))||p.pos;
+function sqOvr(c){const L=lineup(c);let s=0,w=0;for(const p of L){const sp=slotOf(L,p),k=sp==='GK'?1.5:1;s+=p.ovr*OOPM(p.pos,sp)*k;w+=k}const miss=11-L.length;return(s+miss*8)/(w+miss)}
+function ensure11(g){const c=C(g),L=lineup(c);if(L.length>=11)return[];const N=needOf(c),base=Math.round(lgAvg(g,c.tier))-10,out=[];
+  for(const p of POS){const have=L.filter(x=>slotOf(L,x)===p).length;for(let k=have;k<N[p];k++){const q=mkP(p,cl(base+ri(-2,2),5,99),ri(16,18));q.yth=1;q.from='긴급 콜업 (U-18)';q.acq={s:g.season,c:0};q.call=g.season;c.sq.push(q);out.push(q)}}
+  if(out.length){recalc(g);(g.callups=g.callups||[]).push(...out.map(q=>({n:q.n,pos:q.pos,s:g.season})))}return out}
 function recalc(g){const c=C(g);if(g.m&&!g.m.fm)g.m.fm='4-4-2';c.fm=g.m?g.m.fm:'4-4-2';c.str=cl(Math.round(sqOvr(c)+(c.mod||0)),12,99)}
 function genSq(c){c.sq=[];for(const p of POS){for(let i=0;i<NEED[p];i++)c.sq.push(mkP(p,c.str+gauss()*2,ri(19,33)));for(let i=0;i<BENCH[p];i++)c.sq.push(mkP(p,c.str-4+gauss()*2,ri(18,34)))}
   const d=c.str-sqOvr(c);c.sq.forEach(p=>p.ovr=cl(Math.round(p.ovr+d),5,99));c.mod=c.str-Math.round(sqOvr(c))}
 function addP(g,p){const c=C(g);if(!p.acq)p.acq={s:g.season,c:0};if(g.evCtx&&c.sq.length>=SQMAX){(g.pendSign=g.pendSign||[]).push(p);return p}if(c.sq.length>=SQMAX){const L=new Set(lineup(c).map(x=>x.id)),w=c.sq.filter(x=>!L.has(x.id)).sort((a,b)=>a.ovr-b.ovr)[0];if(w)c.sq.splice(c.sq.indexOf(w),1)}c.sq.push(p);return p}
 const best=c=>lineup(c).sort((a,b)=>b.ovr-a.ovr)[0];
-const posAvg=(c,pos)=>{const L=lineup(c).filter(p=>p.pos===pos);return L.length<needOf(c)[pos]?0:Math.round(L.reduce((a,p)=>a+p.ovr,0)/L.length)};
-const worstStart=(c,pos)=>{const L=lineup(c).filter(p=>p.pos===pos);return L.length<needOf(c)[pos]?0:Math.min(...L.map(p=>p.ovr))};
+const posAvg=(c,pos)=>{const L0=lineup(c),L=L0.filter(p=>p.pos===pos&&slotOf(L0,p)===pos);return L.length<needOf(c)[pos]?0:Math.round(L.reduce((a,p)=>a+p.ovr,0)/L.length)};
+const worstStart=(c,pos)=>{const L0=lineup(c),L=L0.filter(p=>p.pos===pos&&slotOf(L0,p)===pos);return L.length<needOf(c)[pos]?0:Math.min(...L.map(p=>p.ovr))};
 // ---------- gacha (the only way to sign players)
 const PACK=[{n:'동네 스카우트',c:2,m:-5,s:5,leg:.005,mir:.015,st:.0075},{n:'프로 스카우트',c:5,m:0,s:4,leg:.03,mir:.06,st:.03},{n:'VIP 에이전트',c:13,m:4,s:4,leg:.08,mir:.15,st:.075}];
 const DRAWM=1.3,LOANR=.15,LOANC=250;
@@ -810,7 +819,7 @@ function startSeason(g){if(!g.yq)fillYQ(g);const c=C(g),T=c.tier,ids=shuffle(lg(
 function kickoff(g){if(g.draw)release(g,g.draw.id);fix(g);recalc(g);setPred(g);g.phase='season'}
 const NEEDP=new Set(['inj','out','crisis','sick','injx']);
 function runEv(g,ci){if(ci<0){const e=EV[g.evs[g.S.ei]];if(e.once)g.once[e.id]=1;return'아무것도 하지 못하고 지나갔다.'}{const e=EV[g.evs[g.S.ei]];if(NEEDP.has(e.id)&&!best(C(g))){if(e.once)g.once[e.id]=1;return'선수단이 텅 비어 있어 이번 일은 없던 일이 됐다.'}}if(!canEv(g,ci))return null;const e=EV[g.evs[g.S.ei]],c=C(g),s0=c.str;if(e.once)g.once[e.id]=1;const c0=g.cash;g.pendSign=[];g.evCtx=!g.ai;let t;try{t=e.c[ci][1](g)}finally{g.evCtx=false}const d=Math.round(g.cash-c0);g.cash=c0;cash(g,d,d>=0?'evIn':'evOut');c.mod=(c.mod||0)+(c.str-s0);fix(g);recalc(g);return t}
-function step(g){const S=g.S;
+function step(g){ensure11(g);const S=g.S;
   if(S.ei<g.evs.length&&S.r===S.evR[S.ei]){g.phase='event';g.out=null;return}
   if(S.r>=S.fx.length){finish(g);return}
   S.last=S.fx[S.r].map(([h,a])=>{const[x,y]=game(g,h,a);rec(S.tb[h],x,y);rec(S.tb[a],y,x);return[h,a,x,y]});
@@ -1152,11 +1161,12 @@ function playerBust(p){
 function pcard(p){const r=p.star?5:p.mir?4:rar(g,p.ovr),c=C(g),ws=worstStart(c,p.pos);
   return`<div class="pc r${r}">${playerBust(p)}<div class="pco">${p.ovr}</div><div class="pcp">${p.pos}</div><div class="pcn">${p.n}</div><div class="pcm">${PN[p.pos]} · ${p.age}세 · ${RAR[r]}${p.yth?' · 유스 출신':''}</div>${p.from?`<div class="pcm">${p.from}</div>`:''}${p.acad?`<div class="pcm">${p.acad}</div>`:''}${p.pot&&!p.mir?`<div class="pcpot">잠재력 ${p.pot}</div>`:''}</div>
   <p class="note">${p.ovr>ws?`<b class="up">선발 진입</b> (현재 ${PN[p.pos]} 최저 ${ws||'없음'})`:`벤치 자원 (현재 ${PN[p.pos]} 선발 최저 ${ws})`}</p>`}
-const fmChip=p=>p?`<span class="fc${p.inj?' inj':''}"><b>${p.ovr}</b><small>${shortN(p.n)}</small></span>`:'<span class="fc empty"><b>-</b><small>공석</small></span>';
+const fmChip=(p,sp)=>p?`<span class="fc${p.inj?' inj':''}${sp&&sp!==p.pos?' oop':''}"${sp&&sp!==p.pos?` title="${PN[p.pos]} → ${PN[sp]} 대체 출전"`:''}><b>${p.ovr}</b><small>${shortN(p.n)}</small>${sp&&sp!==p.pos?`<em>${p.pos}→${sp}</em>`:''}</span>`:'<span class="fc empty"><b>-</b><small>공석</small></span>';
 function squad(){const el=$('sq');if(!g){el.innerHTML='';return}const c=C(g),Lu=lineup(c),L=new Set(Lu.map(p=>p.id)),pre=g.phase==='pre';
-  const FF=needOf(c),used={},row=([pos,n])=>{const ps=Lu.filter(p=>p.pos===pos).sort((a,b)=>b.ovr-a.ovr),st=used[pos]||0;used[pos]=st+n;const sl=[...Array(n)].map((_,i)=>ps[st+i]);return`<div class="fr" style="--n:${n}">${sl.map(fmChip).join('')}</div>`};
+  const FF=needOf(c),used={},row=([pos,n])=>{const ps=Lu.filter(p=>slotOf(Lu,p)===pos).sort((a,b)=>b.ovr-a.ovr),st=used[pos]||0;used[pos]=st+n;const sl=[...Array(n)].map((_,i)=>ps[st+i]);return`<div class="fr" style="--n:${n}">${sl.map(p=>fmChip(p,pos)).join('')}</div>`};
   el.innerHTML=`<h3>스쿼드 ${c.sq.length}/${SQMAX}</h3><p class="note" style="margin:0 0 6px">전력 ${c.str}${c.mod?` (보정 ${c.mod>0?'+':''}${c.mod})`:''} · 선수 임금 ${fm(wageBill(g)-mwage(g,g.m))}/시즌 · 감독 선호 포메이션에 맞춰 포지션별 OVR 상위 선수가 자동 선발</p>
   <div class="pitchv" aria-label="선발 라인업"><span class="pvl">${c.fm||'4-4-2'} · ${FF.d}</span>${[...FF.rows,['GK',1]].map(row).join('')}</div>
+  ${Lu.some(p=>slotOf(Lu,p)!==p.pos)?'<p class="note oopn">부상 공백으로 점선 표시 선수가 다른 포지션에 대체 출전 중입니다 (능력치 감소).</p>':''}${(g.callups||[]).filter(x=>x.s===g.season).length?`<p class="note oopn">긴급 콜업 (U-18): ${(g.callups||[]).filter(x=>x.s===g.season).map(x=>`${x.n} (${PN[x.pos]})`).join(', ')}</p>`:''}
   ${pre?'<p class="note" style="margin:0 0 6px">이번 시즌에 뽑은 선수는 바로 팔면 매입가의 절반까지만 돌려받습니다.</p>':''}
   ${teamRec()}${grdLeg()}<div class="sql">${POS.map(pos=>c.sq.filter(p=>p.pos===pos).sort((a,b)=>b.ovr-a.ovr).map(p=>`<div class="sqr${L.has(p.id)?' st':''}"><span class="player-badge">${playerBust(p)}<span class="pb ${pos}">${pos}</span></span><span class="sn"><span>${p.n}${grd(p)}${p.yth?' <span class="tag u">유스</span>':''}${p.inj?' <span class="tag r">부상</span>':''}</span><small>${p.age}세 · 연봉 ${fm(wage(g,p))}${L.has(p.id)?' · 선발':''}${p.ss&&p.ss.ap?`<br><span class="pss">${yr(p.ss.s).slice(2)} · ${stTxt({...p.ss,rt:p.ss.rt/p.ss.ap},p.pos)}</span>`:''}</small></span><b class="so">${p.ovr}${p.dv>0?`<small class="dv up">↑${p.dv}</small>`:p.dv<0?`<small class="dv dn">↓${-p.dv}</small>`:''}${p.pot&&!p.mir&&p.ovr<p.pot?`<small class="pt">잠재 ${p.pot}</small>`:''}</b>${pre&&!banned(g)?`<button class="mini" data-a="rel" data-i="${p.id}" title="방출 시 받는 금액">방출 ${fm(saleVal(g,p))}</button>`:''}</div>`).join('')).join('')}</div>${ytab()}`}
 const grd=p=>{const r=p.rar??(p.acq&&p.acq.c>0?(p.star?5:p.mir?4:rar(g,p.ovr)):null);return r==null?'':`<i class="gs gs${r}" title="뽑기 등급: ${RAR[r]}" aria-label="뽑기 등급 ${RAR[r]}">★</i>`};
