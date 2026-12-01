@@ -310,6 +310,7 @@ button,input,select{font-family:inherit}button.go{background:#19503e;color:white
 if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 for(const P of[Array.prototype,String.prototype])if(!P.at)Object.defineProperty(P,'at',{value:function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return n<0||n>=this.length?undefined:this[n]},writable:true,configurable:true});
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script data-goatcounter="https://suhwanchoi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="hd"><svg class="spr" id="spr" viewBox="0 0 64 80" aria-hidden="true"></svg><div><h1 id="gameHeading"></h1><p class="sub">조기축구 구단주 타이쿤</p></div></header><dialog id="folio" aria-labelledby="folioTitle"><div class="folioTop"><strong id="folioTitle"></strong><button id="folioClose">닫기</button></div><canvas class="recordCanvas" width="1080" height="790" id="poster"></canvas><div class="folioActions" id="looks"></div><div class="folioActions" id="exports"><button id="downloadRecord">PNG 저장</button><button id="sendRecord">결과 공유</button></div><p class="folioMsg" id="recordMsg" role="status"></p></dialog>
@@ -950,6 +951,8 @@ function lbStats(g){return{epl:g.titles.filter(t=>t.t===1).length,ucl:g.euroWins
 const lbOn=()=>!!(LB_URL&&LB_KEY);
 async function lbReq(path,opt={}){const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),9000);
   try{const r=await fetch(LB_URL.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,signal:ac&&ac.signal,headers:{apikey:LB_KEY,...(LB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+LB_KEY}:{}),'Content-Type':'application/json',...(opt.headers||{})}});return r}finally{clearTimeout(tm)}}
+/* ===== 방문 분석 (GoatCounter) — 게임 시작·종료 이벤트 ===== */
+function gcEv(path,title){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path,title,event:true})}catch(e){}}
 let LBerr=0;
 async function lbWhy(r){let m='';try{const j=await r.json();m=[j.code,j.message||j.msg||j.error||''].filter(Boolean).join(' ')}catch(e){}
   const t=/PGRST205|42P01|does not exist|schema cache/i.test(m)?' → DB에 scores 표가 없습니다. Supabase SQL Editor에서 설정 SQL을 실행해 주세요.':r.status===401||/api key|apikey|JWT/i.test(m)?' → 키가 맞지 않습니다.':/row-level security|42501/i.test(m)?' → 권한(정책) 설정이 빠졌습니다. 설정 SQL을 다시 실행해 주세요.':/23514|check constraint/i.test(m)?' → 검증 실패한 기록입니다.':'';
@@ -1341,7 +1344,7 @@ function card(){const el=$('cd');let o='';
   else if(g.phase==='end'){const s=score(g),v=clubValue(g);o=`<canvas id="endingPoster" class="recordCanvas" width="1080" height="790" aria-label="최종 구단 기록"></canvas><button class="folioSwitch" id="openRecord">결과 카드 공유 · 저장</button><button class="folioSwitch" data-a="lb">🌍 온라인 랭킹 보기 <small id="lbst"></small></button><div class="kick">${g.endR} · ${g.hist.length}시즌</div><h2>${grade(g)}</h2>
     <div class="ex"><div><b>${BASE?(()=>{const p=pct(s);return p<.1?'0.1% 미만':p.toFixed(1)+'%'})():'-'}</b><span>상위</span></div><div><b>${s}</b><span>구단주 점수</span></div><div><b>${fm(v)}</b><span>구단 가치</span></div><div><b>🏆 ${g.titles.length}</b><span>리그 우승</span></div><div><b>🏆 ${g.euroWins}/${g.uelWins||0}/${g.ueclWins||0}</b><span>UCL/UEL/UECL 우승</span></div><div><b>${TN[g.peak]}${g.peak<(g.peakPlayed??g.peak)?' (승격 확정)':''}</b><span>최고 도달 리그</span></div><div><b>${g.t1s}</b><span>EPL 실제 참가 시즌</span></div></div>
     <p>${g.owner} 구단주는 ${TN[g.startT]}에서 ${C(g).n}을(를) 창단해 ${g.peak<(g.peakPlayed??g.peak)?`마지막 시즌에 ${TN[g.peak]} 승격을 확정했다 (실제 경기한 최고 리그: ${TN[g.peakPlayed]})`:`최고 ${TN[g.peak]}까지 올라갔다`}. 최고 관중 ${Math.max(...g.hist.map(h=>h.att)).toLocaleString()}명.</p><div class="acts"><button class="go" data-a="restart">새 구단 창단</button></div>`}
-  el.innerHTML=o;if(g&&g.phase==='end'){paintRecord($('endingPoster'),careerRecord(),look);$('openRecord').onclick=()=>openFolio(false);lbSend();lbBadge()}if(g&&g.phase==='result'&&g.fxJ!==g.hist.length){g.fxJ=g.hist.length;setTimeout(()=>fxFire(g.last),60)}}
+  el.innerHTML=o;if(g&&g.phase==='end'&&!g.ai&&!g.gcEnd){g.gcEnd=1;const k=g.retired?'retire':g.endR==='파산'?'bankrupt':'complete';gcEv('game-end-'+k,'게임 종료');try{saveGame()}catch(e){}}if(g&&g.phase==='end'){paintRecord($('endingPoster'),careerRecord(),look);$('openRecord').onclick=()=>openFolio(false);lbSend();lbBadge()}if(g&&g.phase==='result'&&g.fxJ!==g.hist.length){g.fxJ=g.hist.length;setTimeout(()=>fxFire(g.last),60)}}
 const DXK='dotTycoonDex';try{const d=JSON.parse(localStorage.getItem(DXK)||'{}');(d.mir||[]).forEach(x=>DEXS.mir.add(x));(d.star||[]).forEach(x=>DEXS.star.add(x))}catch(e){}
 function dexSave(){try{localStorage.setItem(DXK,JSON.stringify({mir:[...DEXS.mir],star:[...DEXS.star]}))}catch(e){}}
 const STN=()=>LEG.map(l=>l.n);
@@ -1568,7 +1571,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='porreset'){delete POR[i];savePor();const r=keepIn();render();r();return}
   if(a==='fsel'){FSEL=!i||FSEL===i?null:i;scene();return}
   if(a==='cont'){if(SAVE&&!SAVE.bad){TAB='game';loadSave(SAVE);window.scrollTo(0,0)}return}
-  if(a==='start'){{const n0=($('nm')?.value||'').trim(),t0=($('tnm')?.value||'').trim(),er=$('nmerr');if(!n0||!t0){if(er){er.hidden=false;er.textContent=!n0&&!t0?'닉네임과 구단 이름을 적어 주세요.':!n0?'닉네임을 적어 주세요.':'구단 이름을 적어 주세요.'}const f=$(!n0?'nm':'tnm');if(f){f.focus();f.scrollIntoView({block:'center'})}return}}if(SAVE&&!SAVE.bad&&SAVE.g.phase!=='end'&&!ovw){ovw=1;const k=keep();card();k();return}backupSave();ovw=0;const pool=TEAMS.map((t,j)=>t.tier===pT?j:-1).filter(j=>j>=0);g=newGame($('nm').value.trim().slice(0,10),own,pick(pool));C(g).n=$('tnm').value.trim().slice(0,12);g.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);C(g).ab='MY';startSeason(g)}
+  if(a==='start'){{const n0=($('nm')?.value||'').trim(),t0=($('tnm')?.value||'').trim(),er=$('nmerr');if(!n0||!t0){if(er){er.hidden=false;er.textContent=!n0&&!t0?'닉네임과 구단 이름을 적어 주세요.':!n0?'닉네임을 적어 주세요.':'구단 이름을 적어 주세요.'}const f=$(!n0?'nm':'tnm');if(f){f.focus();f.scrollIntoView({block:'center'})}return}}if(SAVE&&!SAVE.bad&&SAVE.g.phase!=='end'&&!ovw){ovw=1;const k=keep();card();k();return}backupSave();ovw=0;const pool=TEAMS.map((t,j)=>t.tier===pT?j:-1).filter(j=>j>=0);g=newGame($('nm').value.trim().slice(0,10),own,pick(pool));C(g).n=$('tnm').value.trim().slice(0,12);g.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);C(g).ab='MY';startSeason(g);gcEv('game-start','게임 시작');gcEv('owner-'+own,'구단주 선택')}
   else if(a==='tab'){g.tab=i;opsPanel();return}
   else if(a==='ptab'){showTab(i);return}
   else if(a==='stab'){sTab=i;side();return}
