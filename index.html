@@ -1303,7 +1303,7 @@ $('sendRecord').onclick=async()=>{try{const blob=await new Promise(resolve=>$('p
 
 function card(){const el=$('cd');let o='';
   if(!g){const L=TEAMS.map((t,i)=>({...t,id:i})).filter(t=>t.tier===pT).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
-    o=`${saveBox()}<h2>구단 창단</h2><p>동네 공터에서 공 차던 아저씨들, 오늘부터 회장님 팀입니다. 돈 벌어서 경기장 올리고 감독도 모셔 오세요. 선수는 오직 뽑기로만! 목표는 유럽 정상, ${MAXS}시즌 안에 망하지만 않으면 됩니다 (EPL에 오르면 최소 ${TOPS}시즌은 EPL을 운영할 수 있게 연장).</p>
+    o=`${saveBox()}<h2>구단 창단</h2><p>뽑고, 영입하고, 키워라. 동네 공터에서 챔스 트로피까지!</p><p class="note">기본 ${MAXS}시즌 · EPL 승격 시 최소 ${TOPS}시즌 보장</p>
     <div class="nmrow"><div><label for="nm">닉네임 <small>랭킹에 표시</small></label><input type="text" id="nm" value="" placeholder="닉네임" maxlength="10" autocomplete="off"></div><div><label for="tnm">구단 이름</label><input type="text" id="tnm" value="" placeholder="구단 이름" maxlength="12" autocomplete="off"></div></div><p class="note nmerr" id="nmerr" hidden></p>
     <div class="langrow"><span>선수 이름 표기</span><button type="button" class="mini langb" data-a="lang"><span class="l-en">선수명 ENG</span><span class="l-ko">선수명 한글</span></button></div>
     <label>어떤 회장님이세요?</label><div class="chs">${OWN.map(a=>`<div class="chw"><button class="chc${a[0]===own?' on':''}" data-a="own" data-i="${a[0]}" aria-pressed="${a[0]===own}">${portrait(a[0])}<b>${a[1]}</b><span class="pro">+ ${a[2]}</span><span class="con">− ${a[3]}</span><span class="stl">${OWNS[a[0]]||''}</span></button>${porUp(a[0])}</div>`).join('')}</div>
