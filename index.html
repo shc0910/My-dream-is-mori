@@ -93,6 +93,38 @@ tr.zp td.z{background:var(--grn)}tr.zo td.z{background:var(--po)}tr.zr td.z{back
 .fxo.star .fxb{background:linear-gradient(#2a2410,#4a3a12);color:#fff3c4;border-color:#e8c35a;box-shadow:0 0 0 4px #203833,8px 8px 0 #0c1a29}.fxo.star .fxt{color:#f1d58a;font-family:G11B}.fxo.nova .fxb{background:linear-gradient(135deg,#2b1d4a,#3a2a63);color:#f3ecff;border-color:#b07cff}.fxo.nova .fxt{color:#ffc371;font-family:G11B}.fxk{letter-spacing:.18em;font-family:G11B;font-size:12px!important;opacity:.9!important}.fxm{margin:6px 0 0;font-size:14px;line-height:1.5}
 .pc.r5{background:linear-gradient(135deg,#1d1a10,#5a4612 45%,#f1d58a 50%,#5a4612 55%,#1d1a10);color:#fff3c4;animation:flip .6s steps(6)}.pc.r5 .pcm{color:#f1d58a}
 .fxo.champ{background:radial-gradient(circle at 50% 45%,rgba(241,213,138,.42),rgba(12,26,41,.62))}.fxo.up{background:radial-gradient(circle at 50% 45%,rgba(155,227,122,.3),rgba(12,26,41,.5))}.fxo.down{background:rgba(8,12,20,.78);animation:fxshake .45s steps(2) 3}
+.fxo.cel{align-content:center;background:radial-gradient(circle at 50% 38%,#3a3418 0,#14202a 62%,#0a1018 100%)}.fxo.cel.up{background:radial-gradient(circle at 50% 38%,#1f3d26 0,#12202a 62%,#0a1018 100%)}
+.celw{position:relative;display:grid;justify-items:center;gap:10px;width:min(440px,94vw);text-align:center;color:#fff3c4}
+.celh{display:grid;justify-items:center;gap:2px;animation:fxpop .6s steps(6) both}
+.celk{font-family:G11B;font-size:12px;letter-spacing:.22em;color:#f1d58a}
+.fxo.up .celk{color:#9be37a}
+.celh b{font-family:G11B;font-size:clamp(28px,8vw,44px);line-height:1.1;color:#fff3c4;text-shadow:3px 3px 0 #0c1a29,-2px -2px 0 #203833}
+.celh small{font-size:13px;color:#e9e3d0;opacity:.9}
+.celph{position:relative;width:100%;padding:14px 8px 0;background:linear-gradient(#1b2c45 0,#2a4060 38%,#3e7a45 38%,#2f6b3a 100%);box-shadow:inset 0 0 0 3px #0c1a29;overflow:visible}.celph:after{content:'';position:absolute;left:0;right:0;top:0;height:38%;background:radial-gradient(circle at 15% 30%,rgba(255,248,200,.5) 0 3px,transparent 4px),radial-gradient(circle at 85% 30%,rgba(255,248,200,.5) 0 3px,transparent 4px);pointer-events:none}
+.celph:before{content:'';position:absolute;inset:-4px;border:6px solid #fbf3dc;box-shadow:0 0 0 3px #203833,8px 8px 0 #0c1a29;opacity:0;animation:celfrm .01s 3s forwards;pointer-events:none}
+.celarch{position:absolute;left:2%;top:6px;width:96%;height:auto;z-index:0;transform-origin:50% 100%;animation:celarc .5s steps(5) both}.celph.arch{padding-top:clamp(64px,19vw,86px)}@keyframes celarc{from{transform:scaleY(0)}to{transform:none}}
+.celrow{position:relative;z-index:2;display:flex;justify-content:center;align-items:flex-end;gap:2px}
+.celrow.back{margin-bottom:-8px;z-index:1}
+.celp{display:grid;justify-items:center;width:clamp(44px,13.6vw,60px);opacity:0;transform:translateY(40px);animation:celin .45s steps(4) var(--d) forwards,celjump .34s steps(2) calc(var(--d) + .6s) 4 alternate}
+.celp .player-bust{width:100%;height:auto;aspect-ratio:52/46}
+.celp i{display:block;width:70%;height:14px;margin-top:-3px;background:var(--k);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);border:2px solid #22201c;border-top:0}
+.celp.cap i:after{content:'C';display:block;font:700 9px/11px G11B;color:#fff3c4}
+.celtro{width:clamp(44px,13vw,58px);opacity:0;transform:translateY(40px);animation:celin .45s steps(4) .55s forwards,celraise .5s steps(5) 2.3s forwards}
+.celtro svg{width:100%;height:auto;filter:drop-shadow(0 0 6px rgba(255,230,140,.9))}
+.fxo.up .celtro svg{filter:drop-shadow(0 0 6px rgba(155,227,122,.9))}
+.celflag{font-family:G11B;font-size:11px;line-height:1.1;padding:6px 4px;background:#3f9a46;color:#fff3c4;border:2px solid #22201c;box-shadow:2px 2px 0 #0c1a29;width:100%}
+.celpod{position:relative;z-index:0;display:grid;justify-items:center;margin-top:-2px}
+.celpod span{display:block;height:16px;background:var(--a);border:3px solid #22201c;box-shadow:inset 0 4px 0 rgba(255,255,255,.25)}
+.celpod span:first-child{width:72%;border-bottom:0}.celpod span:last-child{width:96%;height:20px;background:var(--b)}
+.celcap{font-family:G11B;font-size:14px;color:#1f2b2a;background:#fbf3dc;padding:6px 12px;border:3px solid #203833;box-shadow:4px 4px 0 #0c1a29;opacity:0;animation:celfrm .01s 3.15s forwards}
+.celw em{font-style:normal;font-size:12px;opacity:.7}
+.celfl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:celflash .7s 2.9s}
+@keyframes celin{to{opacity:1;transform:none}}
+@keyframes celjump{to{transform:translateY(-10px)}}
+@keyframes celraise{to{opacity:1;transform:translateY(-22px) scale(1.12)}}
+@keyframes celfrm{to{opacity:1}}
+@keyframes celflash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.celp,.celtro,.celh{animation:none;opacity:1;transform:none}.celph:before,.celcap{animation:none;opacity:1}.celfl{display:none}}
 .fxp{position:absolute;inset:0;pointer-events:none}.fxp i{position:absolute;top:-24px;animation-name:fxfall;animation-timing-function:linear;animation-fill-mode:forwards}
 .fxo.down .fxp i{width:2px;height:24px;background:rgba(150,180,215,.55);animation-name:fxrain;animation-iteration-count:4}
 @keyframes fxfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),112vh) rotate(var(--r))}}@keyframes fxrain{0%{transform:translateY(0)}100%{transform:translateY(112vh)}}
@@ -1558,8 +1590,25 @@ function fxFire(L){if(!L)return;let k=null,t='',sub='';
   if(!k)return;document.querySelectorAll('.fxo').forEach(x=>x.remove());const o=document.createElement('div');o.className='fxo '+k;o.setAttribute('role','status');o.setAttribute('aria-live','polite');let b='';
   if(!RM){if(k==='down')for(let i=0;i<70;i++)b+=`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-delay:${(Math.random()*1.5).toFixed(2)}s;animation-duration:${(.55+Math.random()*.4).toFixed(2)}s"></i>`;
     else{const P=k==='champ'?['#f1d58a','#e8c35a','#fff3c4','#c8463a','#3f9a46','#4a7bd0','#ffffff']:['#3f9a46','#9be37a','#f1d58a','#ffffff'];for(let i=0;i<(k==='champ'?110:70);i++)b+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${P[i%P.length]};width:${4+Math.round(Math.random()*6)}px;height:${6+Math.round(Math.random()*8)}px;--r:${Math.round(Math.random()*900-450)}deg;--x:${Math.round(Math.random()*80-40)}px;animation-delay:${(Math.random()*1.6).toFixed(2)}s;animation-duration:${(2+Math.random()*1.8).toFixed(2)}s"></i>`}}
-  o.innerHTML=`<div class="fxp">${b}</div><div class="fxb"><span class="fxt">${k==='champ'?'🏆':k==='up'?'▲':'▼'}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}<em>눌러서 닫기</em></div>`;
-  document.body.appendChild(o);const rm=()=>{o.classList.add('bye');setTimeout(()=>o.remove(),350)};o.addEventListener('click',rm);setTimeout(rm,k==='down'?4200:5200);}
+  if(k==='down')o.innerHTML=`<div class="fxp">${b}</div><div class="fxb"><span class="fxt">▼</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}<em>눌러서 닫기</em></div>`;
+  else{o.classList.add('cel');o.innerHTML=`<div class="fxp">${b}</div>${celPhoto(k,t,sub,L)}<div class="celfl"></div>`}
+  document.body.appendChild(o);const rm=()=>{o.classList.add('bye');setTimeout(()=>o.remove(),350)};o.addEventListener('click',rm);setTimeout(rm,k==='down'?4200:7600);}
+/* 승격·우승 단상 기념사진: 주전 11명 + 트로피(우승)/승격 깃발 */
+function celPhoto(k,t,sub,R){const c=C(g),L=lineup(c).slice(0,11).sort((a,b)=>b.ovr-a.ovr),cap=L[0]&&L[0].id,KC={GK:'#edb838',DF:'#3681ad',MF:'#319582',FW:'#ce5757'};
+  const pl=(p,i)=>`<div class="celp${p.id===cap?' cap':''}" style="--d:${(.12+i*.07).toFixed(2)}s;--k:${KC[p.pos]||'#486f99'}">${playerBust(p)}<i></i></div>`;
+  const ord=[...L.slice(1)],back=[],front=[];ord.forEach((p,i)=>(i%2?front:back).push(p));while(back.length<6&&front.length>4)back.push(front.pop());
+  const mid=a=>{const r=[];a.forEach((p,i)=>i%2?r.push(p):r.unshift(p));return r};
+  const B=mid(back),F=mid(front),fh=Math.ceil(F.length/2);
+  const tro=k==='champ'?`<div class="celtro"><svg viewBox="0 4 64 56" shape-rendering="crispEdges" aria-hidden="true">${pxp(LOGOM.slice(0,15),{k:'#22201c',y:'#f2c230',w:'#fff3b0',g:'#c9961a',b:'#8a5a3a'},4)}</svg></div>`:`<div class="celtro"><div class="celflag">${TN[g.last&&g.last.nT]||''}<br>승격</div></div>`;
+  const capEl=L[0]?pl(L[0],10):'';let n=0;
+  const row=(a,extra)=>a.map(p=>pl(p,n++)).join('');
+  const backH=row(B),frontH=row(F.slice(0,fh))+capEl+tro+row(F.slice(fh));
+  const pa=k==='champ'?['#e8c35a','#c9961a']:['#5fb85a','#2a6d35'];
+  const eu=R&&R.euro&&R.euro.best===5,arT=eu?`${CK(R.euro.comp).n} CHAMPIONS`:k==='champ'?`${TN[R.T]} CHAMPIONS`:`${TN[R.nT]} 승격`,arC=k==='champ'?'#e8c35a':'#5fb85a';
+  const arch=arT?`<svg class="celarch" viewBox="0 0 400 132" aria-hidden="true"><defs><path id="celap" d="M22 132A178 110 0 0 1 378 132"/></defs><use href="#celap" fill="none" stroke="#22201c" stroke-width="40"/><use href="#celap" fill="none" stroke="${arC}" stroke-width="34"/><use href="#celap" fill="none" stroke="#fbf3dc" stroke-width="26"/><text font-family="G11B" font-size="15" fill="#1f5a33" letter-spacing="1"><textPath href="#celap" startOffset="50%" text-anchor="middle" dominant-baseline="central">★ ${hx(arT)} ★</textPath></text></svg>`:'';
+  return`<div class="celw"><div class="celh"><span class="celk">${k==='champ'?'CHAMPIONS':'PROMOTED'}</span><b>${t}</b><small>${hx(c.n)} · ${g.hist.length}번째 시즌${sub?' · '+sub:''}</small></div>
+  <div class="celph${arch?' arch':''}">${arch}<div class="celrow back">${backH}</div><div class="celrow">${frontH}</div><div class="celpod" style="--a:${pa[0]};--b:${pa[1]}"><span></span><span></span></div></div>
+  <div class="celcap">📸 찰칵! ${k==='champ'?'우승':'승격'} 기념사진</div><em>눌러서 닫기</em></div>`}
 function resume(){clearTimeout(autoT);autoT=null;if(!g||g.phase!=='event'||!g.out||(g.pendSign&&g.pendSign.length))return;const go=g.ffRes;g.S.ei++;g.out=null;g.phase='season';
   if(go){g.ffRes=false;render();startRun()}else render()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&g)setTimeout(saveGame,0);});
