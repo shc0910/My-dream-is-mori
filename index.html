@@ -261,7 +261,7 @@ button,input,select{font-family:inherit}button.go{background:#19503e;color:white
 @media(prefers-reduced-motion:reduce){.kickoff{transition:none}}
 
 #rebb:not([hidden]),#retb:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;min-height:33px;white-space:nowrap;background:#233e36;color:#ffdbab;border:1px solid #947e60;border-radius:7px;box-shadow:none;font:700 12px/1.2 "Malgun Gothic",sans-serif}
-#rebb[hidden],#retb[hidden]{display:none}#rebb:hover,#retb:hover{background:#3c4838;border-color:#edbd81}#rebb svg,#retb svg{shape-rendering:auto;flex:none}#rebb:focus-visible,#retb:focus-visible,.dxd summary:focus-visible{outline:2px solid #d29b42;outline-offset:2px}
+#rebb[hidden],#retb[hidden]{display:none}.lnl{margin:8px 0;padding-left:18px}.lnl li{margin:2px 0}#rebb:hover,#retb:hover{background:#3c4838;border-color:#edbd81}#rebb svg,#retb svg{shape-rendering:auto;flex:none}#rebb:focus-visible,#retb:focus-visible,.dxd summary:focus-visible{outline:2px solid #d29b42;outline-offset:2px}
 .dxd summary.dxh{display:flex;align-items:center;gap:6px;padding:9px 8px;border-bottom:1px solid #b8c9bd}.dxd summary .dex-switch{margin-left:auto;color:#365246}.dex-switch:after{content:'펼치기 ▾'}.dxd[open]>summary .dex-switch:after{content:'접기 ▴'}
 @media(max-width:650px){#rebb:not([hidden]),#retb:not([hidden]){font-size:11px;gap:3px;padding:4px 6px}}
 
@@ -994,7 +994,7 @@ function signResolve(g,ok){const p=g.pendSign&&g.pendSign[0];if(!p)return;const 
 function loanBox(){const d=g.loan||0,K=loanCap(g),pc=Math.min(100,d/K*100);
   return`<div class="loanbox"><h4>💳 대출</h4><div class="lbar"><i style="width:${pc}%" class="${pc>=60?'hot':''}"></i></div>
   <div class="lrow"><span>부채 <b class="${d>0?'dn':''}">${fm(d)}</b></span><span>정산 예상 부채 ${fm(settleDebt(g))}</span><span>파산 한도 <b class="dn">${fm(K)}</b></span></div>
-  <p class="note">경기 라운드마다 부채 잔액에 비례해 이자가 쌓입니다 (시즌 내내 빌리면 약 ${Math.round(LOANR*100)}%). 시즌 정산 때 부채가 파산 한도를 넘으면 <b>파산 엔딩</b>입니다. 적자 경고는 <b>자금 − 부채</b>로 판정합니다. 한도는 소속 리그에 따라 달라집니다.</p>
+  <ul class="note lnl"><li>이자: 라운드마다 부채에 비례해 쌓임 (시즌 내내 빌리면 약 ${Math.round(LOANR*100)}%)</li><li>파산: 시즌 정산 때 부채 &gt; 파산 한도 → <b>파산 엔딩</b></li><li>적자 경고: <b>자금 − 부채</b> 기준</li><li>파산 한도: 소속 리그마다 다름</li></ul>
   ${g.phase==='end'?'':`<div class="acts"><button class="go" data-a="loan">대출 받기</button>${d>0?`<button class="ghost" data-a="rpay" data-i="10">${M(g,10)} 상환</button><button class="ghost" data-a="rpay" data-i="all">전액 상환</button>`:''}</div>`}</div>`}
 function loanModal(){$('lnm')?.remove();const o=document.createElement('div');o.className='rbm';o.id='lnm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','lnmt');const d=g.loan||0,K=loanCap(g);
   o.innerHTML=`<div class="rbb"><h3 id="lnmt">💳 대출 받기</h3><p class="out lwarn"><b>⚠ 파산할 수 있어요.</b><br>경기 라운드마다 부채 잔액에 비례해 이자가 쌓입니다 (시즌 내내 빌리면 약 ${Math.round(LOANR*100)}%). 시즌 정산 때 부채가 파산 한도를 넘으면 구단이 압류됩니다 (파산 엔딩).</p><p>현재 부채 <b>${fm(d)}</b> · 자금 <b>${fm(g.cash)}</b><br>정산 예상 부채 <b class="${settleDebt(g)>K?'dn':''}">${fm(settleDebt(g))}</b> / 파산 한도 <b>${fm(K)}</b></p>
@@ -1038,10 +1038,10 @@ function retPopup(){if(!g||!g.retLast||!g.retLast.length||g.retShown===g.season)
   o.innerHTML=`<div class="rbb"><h3 id="rpmt">👋 은퇴 소식</h3><p>이번 시즌을 끝으로 <b>${L.length}명</b>이 유니폼을 벗습니다.</p><div class="rpl">${L.map(r=>`<div class="rpr"><span class="rpp p-${r.pos}">${r.pos}</span><b>${hx(r.n)}</b><small>${PN[r.pos]} · ${r.age}세 · OVR ${r.ovr}${r.yth?' · 유스 출신':''}</small></div>`).join('')}</div>${(()=>{const c=C(g),N=needOf(c),miss=POS.filter(q=>c.sq.filter(x=>x.pos===q).length<N[q]);return miss.length?`<p class="out">${miss.map(q=>PN[q]).join(', ')} 자리가 비었습니다. 다음 시즌 시작 전에 채워야 합니다.</p>`:''})()}<div class="acts"><button class="go" data-a="rp-x">확인</button></div></div>`;
   document.body.appendChild(o);o.querySelector('[data-a=rp-x]').focus()}
 function retModal(){const o=document.createElement('div');o.className='rbm';o.id='rtm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','rtmt');const n=g.hist.length,s=lbStats(g);
-  o.innerHTML=n?`<div class="rbb"><h3 id="rtmt">🏁 은퇴하기</h3><p><b>${hx(C(g).n)}</b>의 구단주 자리에서 물러납니다. 지금까지 <b>${n}시즌</b>의 기록으로 커리어가 마무리됩니다.</p><ul><li>진행 중인 시즌은 기록에 들어가지 않습니다.</li><li>EPL🏆 ${s.epl} · 챔스🏆 ${s.ucl} · 순위점수 ${s.rpt.toLocaleString()}</li>${lbOn()?`<li>‘${hx(g.owner)}’ 이름으로 온라인 랭킹에 자동 등록됩니다.</li>`:''}<li>은퇴하면 되돌릴 수 없습니다.</li></ul><div class="acts"><button class="go" data-a="retire-ok">은퇴하기</button><button class="ghost" data-a="retire-no">계속 운영하기</button></div></div>`
-   :`<div class="rbb"><h3 id="rtmt">🏁 은퇴하기</h3><p>첫 시즌을 마친 뒤에 은퇴할 수 있습니다.</p><div class="acts"><button class="go" data-a="retire-no">확인</button></div></div>`;
+  o.innerHTML=g.phase==='result'&&n?`<div class="rbb"><h3 id="rtmt">🏁 은퇴하기</h3><p><b>${hx(C(g).n)}</b>의 구단주 자리에서 물러납니다. 지금까지 <b>${n}시즌</b>의 기록으로 커리어가 마무리됩니다.</p><ul><li>EPL🏆 ${s.epl} · 챔스🏆 ${s.ucl} · 순위점수 ${s.rpt.toLocaleString()}</li>${lbOn()?`<li>‘${hx(g.owner)}’ 이름으로 온라인 랭킹에 자동 등록됩니다.</li>`:''}<li>은퇴하면 되돌릴 수 없습니다.</li></ul><div class="acts"><button class="go" data-a="retire-ok">은퇴하기</button><button class="ghost" data-a="retire-no">계속 운영하기</button></div></div>`
+   :`<div class="rbb"><h3 id="rtmt">🏁 은퇴하기</h3><p>지금 은퇴하면 <b>${hx(C(g).n)}</b> 구단을 내려놓고 조기축구부터 다시 시작합니다.</p><ul><li>기록이 남지 않고 랭킹에도 등록되지 않습니다.</li><li>랭킹에 남기려면 시즌이 끝난 뒤 결과 화면에서 은퇴하세요.</li><li>도감은 그대로 남습니다.</li><li>은퇴하면 되돌릴 수 없습니다.</li></ul><div class="acts"><button class="go" data-a="reborn-ok">처음부터 다시 시작</button><button class="ghost" data-a="retire-no">계속 운영하기</button></div></div>`;
   document.body.appendChild(o);o.querySelector('[data-a=retire-no]').focus()}
-function retireNow(){if(!g||g.phase==='end'||!g.hist.length)return;try{clearTimeout(autoT)}catch(e){}try{if(busy){clearInterval(busy);clearTimeout(busy);busy=null}}catch(e){}window.__skip=null;document.querySelectorAll('.fxo').forEach(x=>x.remove());
+function retireNow(){if(!g||g.phase!=='result'||!g.hist.length)return;try{clearTimeout(autoT)}catch(e){}try{if(busy){clearInterval(busy);clearTimeout(busy);busy=null}}catch(e){}window.__skip=null;document.querySelectorAll('.fxo').forEach(x=>x.remove());
   g.ff=false;g.ffRes=false;g.phase='end';g.endR=`${g.hist.length}시즌 후 은퇴`;g.retired=1;TAB='game';render();window.scrollTo(0,0)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='loan'){ev.stopImmediatePropagation();if(g&&g.phase!=='end')loanModal();return}
@@ -1588,14 +1588,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   else if(a==='prun'){if(busy||g.phase!=='post')return;g.pf=true;postPlay(true);return}
   else if(a==='pstop'){g.pf=false;render();return}
   else if(a==='pdone'){if(busy){clearInterval(busy);clearTimeout(busy);busy=null;window.__skip=null}g.pf=false;g.pqi=g.pq?g.pq.length:0;g.pq=null;runPendAge(g);g.phase='result'}
-  else if(a==='ch'){const c0=C(g),ids0=new Set(c0.sq.map(x=>x.id)),snap=c0.sq.slice(),cb=g.cash;const t=runEv(g,+i);if(t==null)return;g.out=t;{const gone=snap.filter(x=>!c0.sq.some(y=>y.id===x.id)),add=c0.sq.filter(x=>!ids0.has(x.id));if(gone.length){const top=gone.sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSell(g,top,Math.max(0,g.cash-cb)),`풋볼인사이드 · ${top.n} 이적`),400)}else if(add.some(x=>x.mir||x.star)){const top=add.filter(x=>x.mir||x.star)[0];setTimeout(()=>snsPop(snsSign(g,top),`풋볼인사이드 · ${top.n} 합류`),400)}}if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2600);return}}
+  else if(a==='ch'){const c0=C(g),ids0=new Set(c0.sq.map(x=>x.id)),snap=c0.sq.slice(),cb=g.cash;const t=runEv(g,+i);if(t==null)return;g.out=t;{const gone=snap.filter(x=>!c0.sq.some(y=>y.id===x.id)),add=c0.sq.filter(x=>!ids0.has(x.id));if(gone.some(x=>x.mir||x.star)){const top=gone.filter(x=>x.mir||x.star).sort((a,b)=>b.ovr-a.ovr)[0];setTimeout(()=>snsPop(snsSell(g,top,Math.max(0,g.cash-cb)),`풋볼인사이드 · ${top.n} 이적`),400)}else if(add.some(x=>x.mir||x.star)){const top=add.filter(x=>x.mir||x.star)[0];setTimeout(()=>snsPop(snsSign(g,top),`풋볼인사이드 · ${top.n} 합류`),400)}}if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2600);return}}
   else if(a==='sgpick'){g.sgSel=i;card();return}
   else if(a==='sgok'||a==='sgno'){signResolve(g,a==='sgok');if(g.ffRes&&!RM&&!(g.pendSign&&g.pendSign.length)){render();autoT=setTimeout(resume,2200);return}}
   else if(a==='next'){resume();return}
   else if(a==='dpos'){g.dpos=i;drPanel();return}
   else if(a==='draw'){const p=drawP(g,+i,g.dpos);if(p){if(p.mir||p.star)setTimeout(()=>gachaFx(p),80)}}
   else if(a==='sign'){if(sign(g)){const p=C(g).sq.at(-1);if(p&&p.dexNew){delete p.dexNew;dexToast(p)}if(p&&(p.mir||p.star))setTimeout(()=>snsPop(snsSign(g,p),`풋볼인사이드 · ${p.n} 영입`),2600)}}
-  else if(a==='rel'){const c0=C(g),pp=c0.sq.find(x=>x.id===i),cb=g.cash;release(g,i);if(pp&&!c0.sq.includes(pp)){const got=g.cash-cb;setTimeout(()=>snsPop(snsSell(g,pp,got),`풋볼인사이드 · ${pp.n} 이적`),200)}}
+  else if(a==='rel'){const c0=C(g),pp=c0.sq.find(x=>x.id===i),cb=g.cash;release(g,i);if(pp&&!c0.sq.includes(pp)&&(pp.mir||pp.star)){const got=g.cash-cb;setTimeout(()=>snsPop(snsSell(g,pp,got),`풋볼인사이드 · ${pp.n} 이적`),200)}}
   else if(a==='manual'){clearTimeout(autoT);g.ffRes=false;g.S.ei++;g.out=null;g.phase='season'}
   else if(a==='go')proceed(g);
   else if(a==='restart'){g=null;pId=null;ovw=0;SAVE=readSave()}
@@ -1603,7 +1603,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
     o.innerHTML=`<div class="rbb"><h3 id="rbmt">다시 태어나기</h3><p><b>${C(g).n}</b> (${g.hist.length+1}시즌째, ${TN[C(g).tier]})을 내려놓고 조기축구부터 다시 시작합니다.</p><ul><li>지금 구단의 진행 상황은 사라집니다.</li><li>도감은 그대로 남습니다.</li></ul><div class="acts"><button class="go" data-a="reborn-ok">다시 태어나기</button><button class="ghost" data-a="reborn-no">계속 운영하기</button></div></div>`;
     document.body.appendChild(o);o.querySelector('[data-a=reborn-no]').focus();return}
   else if(a==='reborn-no'){const m=$('rbm');if(m)m.remove();return}
-  else if(a==='reborn-ok'){const m=$('rbm');if(m)m.remove();try{const cur=localStorage.getItem(SK);if(cur)localStorage.setItem(SK+'_prev',cur);localStorage.removeItem(SK)}catch(e){}
+  else if(a==='reborn-ok'){const m=$('rbm');if(m)m.remove();$('rtm')?.remove();try{const cur=localStorage.getItem(SK);if(cur)localStorage.setItem(SK+'_prev',cur);localStorage.removeItem(SK)}catch(e){}
     clearTimeout(autoT);if(busy){clearInterval(busy);clearTimeout(busy);busy=null}window.__skip=null;document.querySelectorAll('.fxo').forEach(x=>x.remove());g=null;pId=null;ovw=0;SAVE=readSave();TAB='game';render();window.scrollTo(0,0);showIntro();return}
   if(a==='start'||a==='restart'||a==='cont'){TAB='game'}
   render();if(a==='start')SAVE=readSave();if(a==='start'||a==='restart')window.scrollTo(0,0)});
