@@ -1112,7 +1112,7 @@ const CUSPAL=['#c8323c','#e8742a','#f2c230','#2f9a46','#1f6b3a','#3fa7d6','#2a5d
     ['왕관',['.......','x..x..x','xx.x.xx','xxxxxxx','xxxxxxx','xxxxxxx','.......']],['번개',['....xx.','...xx..','..xx...','.xxxxx.','...xx..','..xx...','.xx....']],
     ['십자',['..xxx..','..xxx..','xxxxxxx','xxxxxxx','xxxxxxx','..xxx..','..xxx..']],['날개',['x.....x','xx...xx','xxx.xxx','.xxxxx.','..xxx..','...x...','.......']],['하트',['.xx.xx.','xxxxxxx','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...']]],
   CUSPAT=['단색','세로 줄','가로 줄','반반','어깨 배색'];
-let CUS={ab:'',shape:0,sym:1,c1:CUSPAL[0],c2:CUSPAL[12],pat:0};
+let CUS={ab:'',shape:0,sym:0,c1:CUSPAL[0],c2:CUSPAL[12],pat:0};
 function cusKit(){const r=a=>a[Math.floor(Math.random()*a.length)];let c1=r(CUSPAL),c2=r(CUSPAL);while(c2===c1)c2=r(CUSPAL);CUS.c1=c1;CUS.c2=c2;CUS.pat=Math.floor(Math.random()*CUSPAT.length)}cusKit();
 function crest(t,cls='bd'){const c1=t.c1,c2=t.c2.toUpperCase()===t.c1.toUpperCase()?'#22201c':t.c2,shp=(CUSSHP[t.shape||0]||CUSSHP[0])[1],sym=(CUSSYM[t.sym??0]||CUSSYM[0])[1],ab=t.ab||'MY',dk='#22201c';
   const txt=t.noTxt?'':sym?`<text x="20" y="38" text-anchor="middle" font-size="${ab.length>2?8:9}" font-family="G11B,monospace" fill="${c2}" stroke="${dk}" stroke-width="2" paint-order="stroke">${hx(ab)}</text>`:`<text x="20" y="25" text-anchor="middle" font-size="${ab.length>2?11:13}" font-family="G11B,monospace" fill="${lum(c1)>.6?dk:'#fff'}">${hx(ab)}</text>`;
@@ -1379,7 +1379,6 @@ function card(){const el=$('cd');let o='';
   if(!g){const L=TEAMS.map((t,i)=>({...t,id:i})).filter(t=>t.tier===pT).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
     o=`${saveBox()}<h2>구단 창단</h2><p>뽑고, 영입하고, 키워라. 동네 공터에서 챔스 트로피까지!</p><p class="note">기본 ${MAXS}시즌 · EPL 승격 시 최소 ${TOPS}시즌 보장</p>
     <div class="nmrow"><div><label for="nm">닉네임 <small>랭킹에 표시</small></label><input type="text" id="nm" value="" placeholder="닉네임" maxlength="10" autocomplete="off"></div><div><label for="tnm">구단 이름</label><input type="text" id="tnm" value="" placeholder="구단 이름" maxlength="12" autocomplete="off"></div></div><p class="note nmerr" id="nmerr" hidden></p>
-    <label>엠블럼</label><div class="cusw" id="cusw">${cusBlock()}</div>
     <div class="langrow"><span>선수 이름 표기</span><button type="button" class="mini langb" data-a="lang"><span class="l-en">선수명 ENG</span><span class="l-ko">선수명 한글</span></button></div>
     <label>어떤 회장님이세요?</label><div class="chs">${OWN.map(a=>`<div class="chw"><button class="chc${a[0]===own?' on':''}" data-a="own" data-i="${a[0]}" aria-pressed="${a[0]===own}">${portrait(a[0])}<b>${a[1]}</b><span class="pro">+ ${a[2]}</span><span class="con">− ${a[3]}</span><span class="stl">${OWNS[a[0]]||''}</span></button>${porUp(a[0])}</div>`).join('')}</div>
     <p class="note">첫 무대는 7부 조축노라. 여기서부터 한 계단씩 올라갑니다.</p>
