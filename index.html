@@ -1097,7 +1097,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='lb'){ev.stopImmediatePropagation();lbOpen()}else if(a==='lbx'){ev.stopImmediatePropagation();$('lbm')?.remove()}
   else if(a==='lbt'){ev.stopImmediatePropagation();LBT=b.dataset.i;LBmsg='';lbLoad()}else if(a==='lbsend'){ev.stopImmediatePropagation();lbSend()}},true);
 
-let g=null,own='strat',pT=7,pId=null,BASE=null,LOGO={};
+let g=null,own='strat',pT=7,pId=null,BASE=null,LOGO={};try{const d=JSON.parse(localStorage.getItem('dotTycoonSetup')||'null');if(d&&['strat','oil','prof','inv'].includes(d.own))own=d.own}catch(e){}
 const tm=id=>id>=200?g.foreign[id-200]:(g?g.teams[id]:TEAMS[id]);
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255};
 const pxp=(map,pal,s,ox=0,oy=0)=>{const P={};map.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch])(P[ch]=P[ch]||[]).push(`M${ox+i*s} ${oy+j*s}h${s}v${s}h-${s}z`)}));return Object.keys(P).map(k=>`<path d="${P[k].join('')}" fill="${pal[k]}"/>`).join('')};
@@ -1378,7 +1378,7 @@ $('sendRecord').onclick=async()=>{try{const blob=await new Promise(resolve=>$('p
 function card(){const el=$('cd');let o='';
   if(!g){const L=TEAMS.map((t,i)=>({...t,id:i})).filter(t=>t.tier===pT).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
     o=`${saveBox()}<h2>구단 창단</h2><p>뽑고, 영입하고, 키워라. 동네 공터에서 챔스 트로피까지!</p><p class="note">기본 ${MAXS}시즌 · EPL 승격 시 최소 ${TOPS}시즌 보장</p>
-    <div class="nmrow"><div><label for="nm">닉네임 <small>랭킹에 표시</small></label><input type="text" id="nm" value="" placeholder="닉네임" maxlength="10" autocomplete="off"></div><div><label for="tnm">구단 이름</label><input type="text" id="tnm" value="" placeholder="구단 이름" maxlength="12" autocomplete="off"></div></div><p class="note nmerr" id="nmerr" hidden></p>
+    <div class="nmrow"><div><label for="nm">닉네임 <small>랭킹에 표시</small></label><input type="text" id="nm" value="${hx((getSetup()||{}).nm||'')}" placeholder="닉네임" maxlength="10" autocomplete="off"></div><div><label for="tnm">구단 이름</label><input type="text" id="tnm" value="${hx((getSetup()||{}).tnm||'')}" placeholder="구단 이름" maxlength="12" autocomplete="off"></div></div><p class="note nmerr" id="nmerr" hidden></p>
     <div class="langrow"><span>선수 이름 표기</span><button type="button" class="mini langb" data-a="lang"><span class="l-en">선수명 ENG</span><span class="l-ko">선수명 한글</span></button></div>
     <label>어떤 회장님이세요?</label><div class="chs">${OWN.map(a=>`<div class="chw"><button class="chc${a[0]===own?' on':''}" data-a="own" data-i="${a[0]}" aria-pressed="${a[0]===own}">${portrait(a[0])}<b>${a[1]}</b><span class="pro">+ ${a[2]}</span><span class="con">− ${a[3]}</span><span class="stl">${OWNS[a[0]]||''}</span></button>${porUp(a[0])}</div>`).join('')}</div>
     <p class="note">첫 무대는 7부 조축노라. 여기서부터 한 계단씩 올라갑니다.</p>
@@ -1417,7 +1417,7 @@ function card(){const el=$('cd');let o='';
     ${nw?`<p style="margin-top:12px"><b>축구계 소식</b></p><ul class="path"><li>올해의 선수 ${nw.poty.n} (${tm(nw.poty.id).n})${nw.poty.st?` · ${stTxt(nw.poty.st,nw.poty.pos)}`:''}</li>${nw.gb&&nw.gb[0]?`<li>유럽 득점 1위 ${nw.gb[0].n} (${tm(nw.gb[0].id).n}) ${nw.gb[0].st.g}골</li>`:''}${nw.cups.map(cp=>`<li>${CK(cp.k).n} 우승 ${tm(cp.w).n}</li>`).join('')}${nw.trs&&nw.trs[0]?`<li>최고 이적료 ${nw.trs[0].n} → ${tm(nw.trs[0].to).n} ${fm(nw.trs[0].fee)}</li>`:''}</ul>`:''}`}
   else if(g.phase==='end'){const s=score(g),v=clubValue(g);o=`<canvas id="endingPoster" class="recordCanvas" width="1080" height="790" aria-label="최종 구단 기록"></canvas><button class="folioSwitch" id="openRecord">결과 카드 공유 · 저장</button><button class="folioSwitch" data-a="lb">🌍 온라인 랭킹 보기 <small id="lbst"></small></button><div class="kick">${g.endR} · ${g.hist.length}시즌</div><h2>${grade(g)}</h2>
     <div class="ex"><div><b>${BASE?(()=>{const p=pct(s);return p<.1?'0.1% 미만':p.toFixed(1)+'%'})():'-'}</b><span>상위</span></div><div><b>${s}</b><span>구단주 점수</span></div><div><b>${fm(v)}</b><span>구단 가치</span></div><div><b>🏆 ${g.titles.length}</b><span>리그 우승</span></div><div><b>🏆 ${g.euroWins}/${g.uelWins||0}/${g.ueclWins||0}</b><span>UCL/UEL/UECL 우승</span></div><div><b>${TN[g.peak]}${g.peak<(g.peakPlayed??g.peak)?' (승격 확정)':''}</b><span>최고 도달 리그</span></div><div><b>${g.t1s}</b><span>EPL 실제 참가 시즌</span></div></div>
-    <p>${g.owner} 구단주는 ${TN[g.startT]}에서 ${C(g).n}을(를) 창단해 ${g.peak<(g.peakPlayed??g.peak)?`마지막 시즌에 ${TN[g.peak]} 승격을 확정했다 (실제 경기한 최고 리그: ${TN[g.peakPlayed]})`:`최고 ${TN[g.peak]}까지 올라갔다`}. 최고 관중 ${Math.max(...g.hist.map(h=>h.att)).toLocaleString()}명.</p><div class="acts"><button class="go" data-a="restart">새 구단 창단</button></div>`}
+    <p>${g.owner} 구단주는 ${TN[g.startT]}에서 ${C(g).n}을(를) 창단해 ${g.peak<(g.peakPlayed??g.peak)?`마지막 시즌에 ${TN[g.peak]} 승격을 확정했다 (실제 경기한 최고 리그: ${TN[g.peakPlayed]})`:`최고 ${TN[g.peak]}까지 올라갔다`}. 최고 관중 ${Math.max(...g.hist.map(h=>h.att)).toLocaleString()}명.</p><div class="acts"><button class="go" data-a="again">같은 설정으로 다시 시작</button><button class="ghost" data-a="restart">설정 바꿔서 창단</button></div>`}
   el.innerHTML=o;if(g&&g.phase==='end'&&!g.ai&&!g.gcEnd){g.gcEnd=1;const k=g.retired?'retire':g.endR==='파산'?'bankrupt':'complete';gcEv('game-end-'+k,'게임 종료');try{saveGame()}catch(e){}}if(g&&g.phase==='end'){paintRecord($('endingPoster'),careerRecord(),look);$('openRecord').onclick=()=>openFolio(false);lbSend();lbBadge()}if(g&&g.phase==='result'&&g.fxJ!==g.hist.length){g.fxJ=g.hist.length;setTimeout(()=>fxFire(g.last),60)}}
 const DXK='dotTycoonDex';try{const d=JSON.parse(localStorage.getItem(DXK)||'{}');(d.mir||[]).forEach(x=>DEXS.mir.add(x));(d.star||[]).forEach(x=>DEXS.star.add(x))}catch(e){}
 function dexSave(){try{localStorage.setItem(DXK,JSON.stringify({mir:[...DEXS.mir],star:[...DEXS.star]}))}catch(e){}}
@@ -1477,6 +1477,9 @@ function readSave(){let raw=null;try{raw=localStorage.getItem(SK)}catch(e){retur
 function saveGame(){if(!g)return;try{localStorage.setItem(SK,JSON.stringify({v:SV,t:Date.now(),g,gen:Object.values(PL).filter(p=>p.gen)}));saveErr=0}catch(e){saveErr=1}}
 function loadSave(d){for(const p of d.gen||[])if(p&&p.n&&!PL[p.n])PL[p.n]=p;g=d.g;g.ff=false;g.ffRes=false;g.pf=false;g.fxJ=g.fxJ??g.hist.length;if(g.fac)for(const k in g.fac)g.fac[k]=Math.max(1,Math.min(10,g.fac[k]));g.dpos=g.dpos||'FW';if(g.phase!=='end'){g.price=clampPrice(g,g.price);g.led=g.led||{}}clearTimeout(busy);busy=null;ovw=0;render()}
 function backupSave(){try{const raw=localStorage.getItem(SK);if(raw)localStorage.setItem(SK+(SAVE&&SAVE.bad?'_bad':'_prev'),raw)}catch(e){}}
+/* 지난 게임 설정(닉네임·구단 이름·회장님) 기억 */
+const SETK='dotTycoonSetup';function getSetup(){try{const d=JSON.parse(localStorage.getItem(SETK)||'null');if(d&&d.nm)return d}catch(e){}try{const x=readSave();if(x&&x.g&&!x.bad)return{nm:x.g.owner||'',tnm:x.g.teams[x.g.club].n||'',own:x.g.own||'strat'}}catch(e){}return null}
+function putSetup(d){try{localStorage.setItem(SETK,JSON.stringify(d))}catch(e){}}
 const PHN={pre:'프리시즌',season:'시즌 진행 중',event:'이벤트',result:'시즌 결산',end:'게임 종료'};
 function saveBox(){if(!SAVE)return'';if(SAVE.bad)return`<div class="sbx warn"><b>저장 데이터를 불러올 수 없습니다 (${SAVE.bad}).</b><span>새로 창단하면 이 데이터는 백업 칸으로 옮겨지고 새 게임이 저장됩니다.</span></div>`;
   const x=SAVE.g,c=x.teams[x.club],end=x.phase==='end';return`<div class="sbx"><b>${end?'지난 게임 기록':'이어할 게임이 있어요'}</b><span>${x.owner} 회장님 · ${c.n} · ${yr(Math.min(x.season,x.hist.length+1))} 시즌 · ${TN[c.tier]} · ${PHN[x.phase]} · 자금 ${fm(x.cash)}</span><div class="acts"><button class="go" data-a="cont">${end?'최종 결산 보기':'이어하기'}</button></div></div>`}
@@ -1662,7 +1665,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='porreset'){delete POR[i];savePor();const r=keepIn();render();r();return}
   if(a==='fsel'){FSEL=!i||FSEL===i?null:i;scene();return}
   if(a==='cont'){if(SAVE&&!SAVE.bad){TAB='game';loadSave(SAVE);window.scrollTo(0,0)}return}
-  if(a==='start'){{const n0=($('nm')?.value||'').trim(),t0=($('tnm')?.value||'').trim(),er=$('nmerr');if(!n0||!t0){if(er){er.hidden=false;er.textContent=!n0&&!t0?'닉네임과 구단 이름을 적어 주세요.':!n0?'닉네임을 적어 주세요.':'구단 이름을 적어 주세요.'}const f=$(!n0?'nm':'tnm');if(f){f.focus();f.scrollIntoView({block:'center'})}return}}if(SAVE&&!SAVE.bad&&SAVE.g.phase!=='end'&&!ovw){ovw=1;const k=keep();card();k();return}backupSave();ovw=0;const pool=TEAMS.map((t,j)=>t.tier===pT?j:-1).filter(j=>j>=0);g=newGame($('nm').value.trim().slice(0,10),own,pick(pool));C(g).n=$('tnm').value.trim().slice(0,12);g.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);C(g).ab='MY';cusApply(C(g));cusKit();startSeason(g);gcEv('game-start','게임 시작');gcEv('owner-'+own,'구단주 선택')}
+  if(a==='start'){{const n0=($('nm')?.value||'').trim(),t0=($('tnm')?.value||'').trim(),er=$('nmerr');if(!n0||!t0){if(er){er.hidden=false;er.textContent=!n0&&!t0?'닉네임과 구단 이름을 적어 주세요.':!n0?'닉네임을 적어 주세요.':'구단 이름을 적어 주세요.'}const f=$(!n0?'nm':'tnm');if(f){f.focus();f.scrollIntoView({block:'center'})}return}}if(SAVE&&!SAVE.bad&&SAVE.g.phase!=='end'&&!ovw){ovw=1;const k=keep();card();k();return}backupSave();ovw=0;const pool=TEAMS.map((t,j)=>t.tier===pT?j:-1).filter(j=>j>=0);g=newGame($('nm').value.trim().slice(0,10),own,pick(pool));C(g).n=$('tnm').value.trim().slice(0,12);putSetup({nm:g.owner,tnm:C(g).n,own});g.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);C(g).ab='MY';cusApply(C(g));cusKit();startSeason(g);gcEv('game-start','게임 시작');gcEv('owner-'+own,'구단주 선택')}
   else if(a==='tab'){g.tab=i;opsPanel();return}
   else if(a==='ptab'){showTab(i);return}
   else if(a==='stab'){sTab=i;side();return}
@@ -1690,6 +1693,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   else if(a==='manual'){clearTimeout(autoT);g.ffRes=false;g.S.ei++;g.out=null;g.phase='season'}
   else if(a==='go')proceed(g);
   else if(a==='restart'){g=null;pId=null;ovw=0;SAVE=readSave()}
+  else if(a==='again'){g=null;pId=null;ovw=0;SAVE=readSave();render();const d=getSetup();if(d){own=d.own||own;render();$('nm').value=d.nm;$('tnm').value=d.tnm;document.querySelector('#cd [data-a=start]')?.click();window.scrollTo(0,0);return}}
   else if(a==='reborn'){if(!g)return;const o=document.createElement('div');o.className='rbm';o.id='rbm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','rbmt');
     o.innerHTML=`<div class="rbb"><h3 id="rbmt">다시 태어나기</h3><p><b>${C(g).n}</b> (${g.hist.length+1}시즌째, ${TN[C(g).tier]})을 내려놓고 조기축구부터 다시 시작합니다.</p><ul><li>지금 구단의 진행 상황은 사라집니다.</li><li>도감은 그대로 남습니다.</li></ul><div class="acts"><button class="go" data-a="reborn-ok">다시 태어나기</button><button class="ghost" data-a="reborn-no">계속 운영하기</button></div></div>`;
     document.body.appendChild(o);o.querySelector('[data-a=reborn-no]').focus();return}
